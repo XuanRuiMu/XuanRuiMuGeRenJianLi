@@ -35,7 +35,7 @@
       }
       .顶行 {
         display: flex;
-        align-items: flex-start;
+        align-items: stretch;
         justify-content: space-between;
         gap: 6mm;
       }
@@ -53,6 +53,12 @@
         color: var(--主);
         letter-spacing: 0.2pt;
       }
+      .左栏 {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 2mm;
+      }
       .右栏 {
         display: flex;
         flex-direction: column;
@@ -69,7 +75,8 @@
         display: block;
       }
       .联系 {
-        text-align: right;
+        text-align: left;
+        margin-top: 2.4pt;
         font-size: 8.4pt;
         line-height: 1.55;
         color: var(--次);
@@ -159,15 +166,13 @@
       <div class="顶行">
         <div class="左栏">
           <h1>玄锐暮</h1>
-          <div class="意向">
-            求职意向：AI 应用开发 / AI Agent 应用落地 / 软件实施与技术支持　·　天津 · 可随时到岗 · 薪资面议
-          </div>
-        </div>
-        <div class="右栏">
           <div class="联系">
             16622370059　·　1319676572@qq.com　·　微信 XuanRuiMu<br />
             gerenjianli.xuanruimu.top　·　github.com/XuanRuiMu
           </div>
+          <div class="意向">求职意向：AI 应用开发 · 软件实施与技术支持 · 天津 · 可随时到岗</div>
+        </div>
+        <div class="右栏">
           <img class="头像" src="头像/玄锐暮-蓝底证件照-一寸.png" alt="玄锐暮证件照" width="295" height="413" />
         </div>
       </div>
@@ -176,25 +181,11 @@
     <section>
       <h2>核心能力</h2>
       <ul>
-        <li>
-          <b>独立用 AI 工具交付完整产品</b>：用 Claude Code、Codex 等编码智能体做需求拆解、编码、测试与上线，独立交付 4
-          个线上项目；能读懂并改 AI 产出的代码，用类型检查、lint 与自动化测试把产出收敛到可交付。
-        </li>
-        <li>
-          <b>前后端与实时服务</b>：TypeScript 为主，前端 React 19 / Vue 3，后端 Node + Express，实时通信 WebSocket 与
-          Socket.IO；数据层用过 PostgreSQL、MySQL、Redis 的建表、联表查询与索引调整。
-        </li>
-        <li>
-          <b>服务端权威的联机设计</b>：状态、经济、伤害、任务进度由服务端确认，客户端只做表现；做过协议版本兼容（协议 15
-          兼容 9–15）、断线重连、资源路径与部署基址错配修复。
-        </li>
-        <li>
-          <b>部署与线上运维</b>：nginx + Let's Encrypt + Docker Compose，一台阿里云服务器承载 3 个站点；2019
-          年起独立运维 Minecraft 服务器（195 个插件、10 余个世界）。
-        </li>
-        <li>
-          <b>把技术讲给非技术的人听</b>：B 站 8 门计算机课程、200+ 人学习群答疑、一对一指导 50+ 位毕业生完成选题到答辩。
-        </li>
+        <li><b>用编码智能体独立交付产品</b>：以 Claude Code、Codex 完成需求拆解、编码、测试与上线，独立交付 4 个线上项目；用类型检查、lint 与 1,896 条自动化测试把 AI 产出的代码收敛到可交付状态。</li>
+        <li><b>前后端与实时通信</b>：TypeScript 为主；前端 React 19 / Vue 3，后端 Node + Express；实时链路用 WebSocket 与 Socket.IO；数据层做过 PostgreSQL、MySQL、Redis 的建表、联表查询与索引调整。</li>
+        <li><b>服务端权威的联机实现</b>：状态、经济、伤害、任务进度全部由服务端确认，客户端只负责表现；做过协议版本兼容（协议 15 兼容 9–15）、断线重连、资源路径与部署基址错配修复。</li>
+        <li><b>部署与线上运维</b>：nginx + Let's Encrypt + Docker Compose，一台阿里云香港服务器承载 3 个站点；自 2019 年起独立运维 Minecraft 服务器（195 个插件、10 余个世界）。</li>
+        <li><b>技术培训与答疑</b>：B 站 8 门计算机课程累计答疑 200+ 人；一对一指导 50+ 位毕业生完成选题到答辩。</li>
       </ul>
     </section>
 
@@ -208,23 +199,10 @@
         </div>
         <div class="链接">线上 https://gta6.xuanruimu.top/</div>
         <ul>
-          <li>
-            <b>做了什么</b>：在浏览器里做出可多人同世界的开放世界——103
-            条任务、载具驾驶与撞击判定、枪战与掩体、台球/高尔夫/竞速等玩法、可进店铺室内。
-          </li>
-          <li>
-            <b>用了什么</b>：TypeScript + Vite + Three.js + Rapier 物理；Node/Express + WebSocket + PostgreSQL
-            做服务端权威；nginx + HTTPS 部署在阿里云。
-          </li>
-          <li>
-            <b>结果</b>：103 条任务实机通关 103/103（接取失败 0、卡住 0）；全城 37,353 栋建筑中 31,654 栋可进店铺，另做
-            11 间手工室内；1,896 条自动化测试（137 个测试文件），tsc 0 错、eslint 0 告警；客户端与服务端 208 个源文件约
-            8.2 万行。
-          </li>
-          <li>
-            <b>修过的真问题</b>：载具上坡车体单帧跳变——根因是地形只有四档常数高度，把台地边缘摊成 6 m
-            缓坡后，单帧车体位移从 1.32 m 降到 0.20 m，跳变帧从 3 降到 0。
-          </li>
+          <li>在浏览器里实现多人同世界的开放世界：103 条任务、载具驾驶与撞击判定、枪战与掩体、台球/高尔夫/竞速等玩法、可进店铺室内。</li>
+          <li>技术栈：TypeScript + Vite + Three.js + Rapier 物理；Node/Express + WebSocket + PostgreSQL 做服务端权威；nginx + HTTPS 部署在阿里云。</li>
+          <li>交付结果：103 条任务实机通关 103/103（接取失败 0、卡住 0）；全城 37,353 栋建筑中 31,654 栋可进店铺，另有 11 间手工室内；1,896 条自动化测试（137 个测试文件），tsc 0 错、eslint 0 告警；客户端与服务端 208 个源文件约 8.2 万行。</li>
+          <li>定位并修复载具上坡单帧跳变：根因是地形只有四档常数高度；把台地边缘摊成 6 m 缓坡后，单帧车体位移从 1.32 m 降到 0.20 m，跳变帧从 3 降到 0。</li>
         </ul>
       </article>
 
@@ -235,18 +213,9 @@
         </div>
         <div class="链接">线上 https://hewolianaiba.xuanruimu.top/login</div>
         <ul>
-          <li>
-            <b>做了什么</b>：浏览器里的 AI 恋爱模拟——实时聊天、好感度、AI 军师支招、好友与挑战玩法，另配一套 7
-            个面板的运营后台。
-          </li>
-          <li>
-            <b>用了什么</b>：Vue 3 + TypeScript + Pinia + Socket.IO + Three.js；Express 5 + PostgreSQL + Redis；接入
-            DeepSeek 等大模型，自己写 Prompt 构建、对话摘要与关键事件提取；Docker Compose + nginx 部署。
-          </li>
-          <li>
-            <b>结果</b>：18 个前端页面、18 个后端业务路由模块、后端 220 个源文件约 5.1 万行、338
-            个测试文件；线上跑通从注册到聊天的完整链路。
-          </li>
+          <li>实现浏览器端 AI 恋爱模拟：实时聊天、好感度、AI 军师支招、好友与挑战玩法，另配 7 个面板的运营后台。</li>
+          <li>技术栈：Vue 3 + TypeScript + Pinia + Socket.IO + Three.js；Express 5 + PostgreSQL + Redis；接入 DeepSeek 等大模型，自建 Prompt 构建、对话摘要与关键事件提取；Docker Compose + nginx 部署。</li>
+          <li>交付结果：18 个前端页面、18 个后端业务路由模块、后端 220 个源文件约 5.1 万行、338 个测试文件；线上跑通注册到聊天的完整链路。</li>
         </ul>
       </article>
 
@@ -257,17 +226,9 @@
         </div>
         <div class="链接">开源 https://github.com/XuanRuiMu/XRMChaJian</div>
         <ul>
-          <li>
-            <b>做了什么</b>：一人从零写 8 世界 / 32 职业的 MMORPG
-            服务端插件：职业、战斗、天赋、任务、组队、乐器、驭空术，跟着服务器版本升级长期维护。
-          </li>
-          <li>
-            <b>用了什么</b>：Java 25 + Purpur API + Guice 7 + HikariCP + MySQL，Gradle Kotlin DSL 构建，JUnit 6 写测试。
-          </li>
-          <li>
-            <b>结果</b>：429 个 Java 文件约 9 万行（含 161 个测试文件）；配套服务器自 2019 年起自己运维，195 个插件、10
-            余个世界长期在线。
-          </li>
+          <li>独立开发 8 世界 / 32 职业的 MMORPG 服务端插件：职业、战斗、天赋、任务、组队、乐器、驭空术，随服务器版本长期升级维护。</li>
+          <li>技术栈：Java 25 + Purpur API + Guice 7 + HikariCP + MySQL，Gradle Kotlin DSL 构建，JUnit 6 写测试。</li>
+          <li>交付结果：429 个 Java 文件约 9 万行（含 161 个测试文件）；配套服务器自 2019 年起自运维，195 个插件、10 余个世界长期在线。</li>
         </ul>
       </article>
 
@@ -276,18 +237,9 @@
           <h3>其他项目</h3>
         </div>
         <ul>
-          <li>
-            <b>在线简历站</b>（gerenjianli.xuanruimu.top）：React 19 + Three.js 的 3D 个人站，含命令面板、AI 问答与 PWA
-            离线，196 个 ts/tsx、77 个测试文件。
-          </li>
-          <li>
-            <b>羊来 3D 直播舞台</b>（xuanruimu.github.io/YangLai）：纯前端 Three.js
-            互动舞台，点赞连击、拖拽道具整蛊、弹幕彩蛋与战报海报。
-          </li>
-          <li>
-            <b>loop-engineering</b>（github.com/XuanRuiMu/loop-engineering）：给普通大模型用的多角色协作 Skill，9 个
-            Agent 技能打包开源。
-          </li>
+          <li><b>在线简历站</b>（gerenjianli.xuanruimu.top）：React 19 + Three.js 的 3D 个人站，含命令面板、AI 问答与 PWA 离线；196 个 ts/tsx、77 个测试文件。</li>
+          <li><b>羊来 3D 直播舞台</b>（xuanruimu.github.io/YangLai）：纯前端 Three.js 互动舞台，点赞连击、拖拽道具整蛊、弹幕彩蛋与战报海报。</li>
+          <li><b>loop-engineering</b>（github.com/XuanRuiMu/loop-engineering）：面向普通大模型的多角色协作 Skill，9 个 Agent 技能打包开源。</li>
         </ul>
       </article>
     </section>
@@ -296,14 +248,12 @@
       <h2>教育背景</h2>
       <div class="教育行">
         <div>
-          <b>天津仁爱学院</b> · 计算机科学与技术 · 本科　<span style="color: #4a4f57"
-            >主修 Python、C 语言、数据结构与算法、计算机网络、计算机组成原理、汇编语言、MySQL</span
-          >
+          <b>天津仁爱学院</b> · 计算机科学与技术 · 本科　<span style="color: #4a4f57">主修 Python、C 语言、数据结构与算法、计算机网络、计算机组成原理、汇编语言、MySQL</span>
         </div>
         <div class="时间">2022.09 – 2026.06</div>
       </div>
       <ul>
-        <li>在校给零基础同学开线下小班课做计算机培训，帮其通过免修考试；打理 QQ 学习群答疑。</li>
+        <li>在校为零基础同学开线下小班课做计算机培训，帮其通过免修考试；运营 QQ 学习群答疑。</li>
       </ul>
     </section>
 
