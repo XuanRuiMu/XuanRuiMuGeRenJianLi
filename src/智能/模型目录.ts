@@ -28,7 +28,16 @@ export const 默认模型组: 模型定义 = {
 }
 
 // 具体模型：实测通过后逐条追加；选中后请求体直接发它的 id，是单点，上游挂了不会自动换成员。
+// xingchi/gpt-6.1-sol 六项全过但单轮 301 秒，只放恋爱吧兜底池，不要加进来。
 export const 具体模型清单: 模型定义[] = [
+  {
+    id: 'unisound/u2-flash',
+    名称: 'u2-flash（unisound）',
+    供应商: 'openai',
+    端点: 网关端点,
+    思考档位: [],
+    上下文标签: '百万级',
+  },
   {
     id: 'amd/DeepSeek-V4-Flash',
     名称: 'DeepSeek V4 Flash（AMD）',
@@ -46,11 +55,27 @@ export const 具体模型清单: 模型定义[] = [
     上下文标签: '312K',
   },
   {
-    id: 'unisound/u2-flash',
-    名称: 'u2-flash（unisound）',
+    id: 'seek/deepseek-v4.1-flash-free',
+    名称: 'DeepSeek V4.1 Flash（100M）',
     供应商: 'openai',
     端点: 网关端点,
-    思考档位: [],
+    思考档位: ['low', 'high', 'max'],
+    上下文标签: '200K',
+  },
+  {
+    id: 'amd/GLM-5.3-Flash',
+    名称: 'GLM-5.3 Flash（AMD）',
+    供应商: 'openai',
+    端点: 网关端点,
+    思考档位: ['low', 'high', 'max'],
+    上下文标签: '百万级',
+  },
+  {
+    id: 'amd/DeepSeek-V4.1-Flash',
+    名称: 'DeepSeek V4.1 Flash（AMD）',
+    供应商: 'openai',
+    端点: 网关端点,
+    思考档位: ['low', 'high', 'max'],
     上下文标签: '百万级',
   },
   {
@@ -62,20 +87,12 @@ export const 具体模型清单: 模型定义[] = [
     上下文标签: '百万级',
   },
   {
-    id: 'amd/GLM-5.3-Flash',
-    名称: 'GLM-5.3 Flash（AMD）',
+    id: 'numes/deepseek/deepseek-v4.1-flash:free',
+    名称: 'DeepSeek V4.1 Flash（numes）',
     供应商: 'openai',
     端点: 网关端点,
     思考档位: ['low', 'high', 'max'],
     上下文标签: '百万级',
-  },
-  {
-    id: 'seek/deepseek-v4.1-flash-free',
-    名称: 'DeepSeek V4.1 Flash（100M）',
-    供应商: 'openai',
-    端点: 网关端点,
-    思考档位: ['low', 'high', 'max'],
-    上下文标签: '200K',
   },
   {
     id: 'kilo-key-ernie-5-5/baidu/ernie-5.5-flash-preview:free',

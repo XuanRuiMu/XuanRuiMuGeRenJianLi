@@ -536,7 +536,7 @@ describe('AIChat', () => {
 
     render(<AILiaoTian />)
     const 输入 = screen.getByRole('textbox', { name: t('ai.title') })
-    fireEvent.change(输入, { target: { value: '/model 9' } })
+    fireEvent.change(输入, { target: { value: '/model 99' } })
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
 
     expect(设置AI模型).not.toHaveBeenCalled()
@@ -656,6 +656,7 @@ describe('AIChat', () => {
     fireEvent.change(输入, { target: { value: '/model' } })
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
 
+    fireEvent.keyDown(输入, { key: 'ArrowDown' })
     fireEvent.keyDown(输入, { key: 'ArrowDown' })
     fireEvent.keyDown(输入, { key: 'ArrowRight' })
     expect(设置AI思考).toHaveBeenCalledWith('max')
