@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { 具体模型清单 } from './模型目录'
 import {
   模型列表,
   解析模型,
@@ -13,9 +14,20 @@ import {
 } from './模型'
 
 describe('模型注册表', () => {
-  it('仅保留网关默认模型', () => {
+  it('第一项是默认模型组，具体模型按清单顺序跟在后面', () => {
     const 标识 = 模型列表().map((模型) => 模型.id)
-    expect(标识).toEqual([默认模型ID])
+    expect(标识[0]).toBe(默认模型ID)
+    expect(标识).toEqual([默认模型ID, ...具体模型清单.map((模型) => 模型.id)])
+  })
+
+  it('具体模型各自带上下文标签与思考档位', () => {
+    for (const 模型 of 具体模型清单) {
+      expect(模型.上下文标签, `${模型.id} 缺上下文标签`).toBeTruthy()
+      expect(模型.上下文标签).not.toMatch(/^\d+$/)
+    }
+    expect(解析模型(默认模型ID).上下文标签).toBeUndefined()
+    expect(解析模型('amd/MiMo-V2.6-Flash').思考档位).toEqual([])
+    expect(解析模型('unisound/u2-flash').思考档位).toEqual([])
   })
 
   it('默认模型走 OpenAI 兼容协议', () => {

@@ -18,26 +18,57 @@ export interface 模型定义 {
   上下文标签?: string
 }
 
-// 默认模型组：/model 选择器第一项；没选具体模型时一律走它。
+// 默认模型组：/model 选择器第一项；没选具体模型时一律走它。上游故障时网关会自动换成员，组本身没有单一上下文长度。
 export const 默认模型组: 模型定义 = {
-  id: 'group/magpie-2',
+  id: 'group/magpie-4',
   名称: '默认模型组',
   供应商: 'openai',
   端点: 网关端点,
   思考档位: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
 }
 
-// 具体模型：实测通过后逐条追加；选中后请求体直接发它的 id。
+// 具体模型：实测通过后逐条追加；选中后请求体直接发它的 id，是单点，上游挂了不会自动换成员。
 export const 具体模型清单: 模型定义[] = [
-  // 形状参考（未实测通过前保持注释，别启用）：
-  // {
-  //   id: 'runcrate/zai-org/GLM-5.3',
-  //   名称: 'GLM 5.3',
-  //   供应商: 'openai',
-  //   端点: 网关端点,
-  //   思考档位: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
-  //   上下文标签: 'CTX …',
-  // },
+  {
+    id: 'amd/DeepSeek-V4-Flash',
+    名称: 'DeepSeek V4 Flash（AMD）',
+    供应商: 'openai',
+    端点: 网关端点,
+    思考档位: ['low', 'high', 'max'],
+    上下文标签: '百万级',
+  },
+  {
+    id: 'opencode-zen/deepseek-v4.1-flash-free',
+    名称: 'DeepSeek V4.1 Flash（OpenCode）',
+    供应商: 'openai',
+    端点: 网关端点,
+    思考档位: ['low', 'high', 'max'],
+    上下文标签: '312K',
+  },
+  {
+    id: 'amd/GLM-5.3-Flash',
+    名称: 'GLM-5.3 Flash（AMD）',
+    供应商: 'openai',
+    端点: 网关端点,
+    思考档位: ['low', 'high', 'max'],
+    上下文标签: '百万级',
+  },
+  {
+    id: 'amd/MiMo-V2.6-Flash',
+    名称: 'MiMo V2.6 Flash（AMD）',
+    供应商: 'openai',
+    端点: 网关端点,
+    思考档位: [],
+    上下文标签: '百万级',
+  },
+  {
+    id: 'unisound/u2-flash',
+    名称: 'u2-flash（unisound）',
+    供应商: 'openai',
+    端点: 网关端点,
+    思考档位: [],
+    上下文标签: '百万级',
+  },
 ]
 
 export const 模型目录: 模型定义[] = [默认模型组, ...具体模型清单]

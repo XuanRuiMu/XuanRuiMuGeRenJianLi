@@ -1,5 +1,3 @@
-export const 网关模型ID = 'group/magpie-2'
-
 export const 网关最大令牌 = 8192
 
 export const 网关检索条数 = 8

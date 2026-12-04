@@ -1,17 +1,9 @@
 import { useRef, useState, useEffect, useCallback, useMemo, startTransition } from 'react'
 import { useYingYongZhuangTai } from '../../状态/应用状态仓库'
 import type { AI消息 } from '../../状态/应用状态仓库'
-import { t, 翻译数组 } from '../../国际化/翻译'
+import { t } from '../../国际化/翻译'
 import { useLiaoTianFuWu, 压缩对话, 是否中断错误 } from '../../智能/聊天服务'
-import {
-  模型列表,
-  解析模型,
-  档位内默认强度,
-  循环思考强度,
-  步进思考强度,
-  思考强度顺序,
-  type 模型定义,
-} from '../../智能/模型'
+import { 模型列表, 解析模型, 档位内默认强度, 循环思考强度, 步进思考强度, type 模型定义 } from '../../智能/模型'
 import { 生成追问建议 } from '../../智能/追问建议'
 import {
   每条消息图片上限,
@@ -164,8 +156,6 @@ export function useAILiaoTianZhuangTai() {
     面板尺寸Ref.current = 面板尺寸
   }, [面板尺寸])
   const 有效模型 = 会话模型 ?? AI模型
-  const 努力名表 = 翻译数组('ai.modelPicker.effortNames')
-  const 努力标签 = `${努力名表[思考强度顺序.indexOf(AI思考)] ?? AI思考} ${t('ai.modelPicker.effortUnit')}`
 
   const 选择器接管 = 模型选择中 && 输入.trim() === ''
   const 补全打开 = 斜杠首词 !== '' && 补全候选.length > 0 && !进行中 && !压缩中
@@ -257,6 +247,10 @@ export function useAILiaoTianZhuangTai() {
 
   const 切换思考 = useCallback(() => {
     const 档位 = 解析模型(会话模型Ref.current ?? AI模型引用.current).思考档位
+    if (档位.length === 0) {
+      设置系统行表([t('ai.thinkUnsupported')])
+      return
+    }
     const 下一个 = 循环思考强度(AI思考, 档位)
     设置AI思考(下一个)
     if (模型选择下标 === null) {
@@ -722,7 +716,11 @@ export function useAILiaoTianZhuangTai() {
       if ((事件.key === 'ArrowLeft' || 事件.key === 'ArrowRight') && 选择器接管) {
         if (事件.nativeEvent.isComposing) return
         事件.preventDefault()
-        const 档位 = 解析模型(会话模型Ref.current ?? AI模型引用.current).思考档位
+        const 档位 = (模型列表()[模型选择下标 ?? 0] ?? 解析模型(会话模型Ref.current ?? AI模型引用.current)).思考档位
+        if (档位.length === 0) {
+          设置系统行表([t('ai.thinkUnsupported')])
+          return
+        }
         const 下一个 = 步进思考强度(AI思考, 事件.key === 'ArrowRight' ? 1 : -1, 档位)
         if (下一个 !== AI思考) {
           设置AI思考(下一个)
@@ -791,7 +789,6 @@ export function useAILiaoTianZhuangTai() {
     设置拖拽中,
     设置补全下标,
     会话模型,
-    努力标签,
     重置输入历史下标,
     压缩中,
     发送错误,

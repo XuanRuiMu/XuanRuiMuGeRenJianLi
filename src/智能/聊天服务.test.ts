@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { 发送聊天消息, 压缩对话, 是否超时错误, 是否中断错误 } from './聊天服务'
 import { 有可见正文 } from './结构化输出'
 import { 个人信息 } from '../数据/个人信息'
-import { 网关模型ID, 网关端点 } from './模型网关配置'
+import { 网关端点 } from './模型网关配置'
 import { useYingYongZhuangTai } from '../状态/应用状态仓库'
-import { 思考强度顺序 } from './模型'
+import { 思考强度顺序, 默认模型ID } from './模型'
 
 const 模拟请求 = vi.fn()
 
@@ -12,7 +12,7 @@ describe('chatService', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', 模拟请求)
 
-    useYingYongZhuangTai.setState({ AI思考强度: 'high', AI模型: 网关模型ID })
+    useYingYongZhuangTai.setState({ AI思考强度: 'high', AI模型: 默认模型ID })
   })
 
   afterEach(() => {
@@ -76,7 +76,7 @@ describe('chatService', () => {
     expect((调用参数[1].headers as Record<string, string>).Authorization).toBeUndefined()
     expect((调用参数[1].headers as Record<string, string>)['Content-Type']).toBe('application/json')
     const 主体 = JSON.parse((调用参数[1].body as string) ?? '{}')
-    expect(主体.model).toBe(网关模型ID)
+    expect(主体.model).toBe(默认模型ID)
     expect(主体.thinking).toBeUndefined()
     expect(主体.reasoning_effort).toBe('high')
     expect(结果.message.content).toBe('DeepSeek 回答')
@@ -181,7 +181,7 @@ describe('chatService', () => {
 
     const 调用参数 = 模拟请求.mock.calls[0] as [string, RequestInit]
     const 主体 = JSON.parse((调用参数[1].body as string) ?? '{}')
-    expect(主体.model).toBe(网关模型ID)
+    expect(主体.model).toBe(默认模型ID)
 
     const API用户消息 = 主体.messages[1]
     expect(API用户消息.role).toBe('user')
@@ -402,6 +402,21 @@ describe('chatService', () => {
       expect(主体.thinking).toBeUndefined()
       expect(主体.reasoning_effort).toBe(强度)
     }
+  })
+
+  it('无思考档位的模型不下发 reasoning_effort', async () => {
+    模拟请求.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: '{"text":"ok"}' } }] }),
+    })
+    useYingYongZhuangTai.setState({ AI模型: 'amd/MiMo-V2.6-Flash' })
+
+    await 发送聊天消息([{ role: 'user', content: '你是谁' }])
+
+    const 调用参数 = 模拟请求.mock.calls.at(-1) as [string, RequestInit]
+    const 主体 = JSON.parse((调用参数[1].body as string) ?? '{}')
+    expect(主体.model).toBe('amd/MiMo-V2.6-Flash')
+    expect(主体.reasoning_effort).toBeUndefined()
   })
 
   it('是否超时错误仅识别TimeoutError', () => {
@@ -748,7 +763,7 @@ describe('chatService', () => {
 describe('compactConversation（/compact 语义压缩）', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', 模拟请求)
-    useYingYongZhuangTai.setState({ AI思考强度: 'high', AI模型: 网关模型ID })
+    useYingYongZhuangTai.setState({ AI思考强度: 'high', AI模型: 默认模型ID })
   })
 
   afterEach(() => {

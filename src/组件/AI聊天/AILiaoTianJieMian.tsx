@@ -1,7 +1,7 @@
 import { X, Loader2, RefreshCw, ImagePlus } from 'lucide-react'
 import { 合并类名 } from '../../库/工具'
 import { t, 翻译数组 } from '../../国际化/翻译'
-import { 模型列表, 解析模型 } from '../../智能/模型'
+import { 模型列表, 解析模型, 思考强度顺序, 档位内默认强度 } from '../../智能/模型'
 import { 有可见正文 } from '../../智能/结构化输出'
 import { JieMianZuJianXuanRanQi } from './界面组件注册表'
 import { 渲染Markdown, 工具轨迹描述, 努力符号表 } from './AI聊天工具'
@@ -15,7 +15,6 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
     设置拖拽中,
     设置补全下标,
     会话模型,
-    努力标签,
     重置输入历史下标,
     压缩中,
     发送错误,
@@ -57,6 +56,13 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
     追问建议,
     面板尺寸,
   } = 状态
+
+  const 高亮模型 = 模型列表()[模型选择下标 ?? 0] ?? 解析模型(有效模型)
+  const 高亮档位 = 高亮模型.思考档位
+  const 展示强度 = 高亮档位.includes(AI思考) ? AI思考 : 档位内默认强度(高亮档位)
+  const 努力名表 = 翻译数组('ai.modelPicker.effortNames')
+  const 展示努力标签 = `${努力名表[思考强度顺序.indexOf(展示强度)] ?? 展示强度} ${t('ai.modelPicker.effortUnit')}`
+  const 生效档位 = 解析模型(有效模型).思考档位
 
   if (!聊天打开) {
     return (
@@ -276,23 +282,30 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
                     const 高亮 = 下标 === 模型选择下标
                     const 当前生效 = 模型.id === 有效模型
                     return (
-                      <div key={模型.id} data-testid={`model-option-${下标 + 1}`} className="flex items-center gap-1">
-                        <span className={高亮 ? 'text-[#b1b9f9]' : 'text-transparent'} aria-hidden="true">
-                          ❯
-                        </span>
-                        <span className="text-[#9aa0aa]">{`${下标 + 1}.`}</span>
-                        <span className={当前生效 ? 'text-[#4eba65]' : 高亮 ? 'text-[#b1b9f9]' : 'text-[#9aa0aa]'}>
-                          {模型.名称}
-                          {当前生效 && <span className="text-[#af87ff]"> ✓</span>}
-                        </span>
+                      <div key={模型.id}>
+                        {下标 === 1 && <div className="text-[#505050]">{t('ai.modelPicker.specificHint')}</div>}
+                        <div data-testid={`model-option-${下标 + 1}`} className="flex items-center gap-1">
+                          <span className={高亮 ? 'text-[#b1b9f9]' : 'text-transparent'} aria-hidden="true">
+                            ❯
+                          </span>
+                          <span className="text-[#9aa0aa]">{`${下标 + 1}.`}</span>
+                          <span className={当前生效 ? 'text-[#4eba65]' : 高亮 ? 'text-[#b1b9f9]' : 'text-[#9aa0aa]'}>
+                            {模型.名称}
+                            {当前生效 && <span className="text-[#af87ff]"> ✓</span>}
+                          </span>
+                        </div>
                       </div>
                     )
                   })}
                 </div>
-                <div className="mt-1">
-                  <span className="text-[#d77757]">{`${努力符号表[AI思考]} ${努力标签}`}</span>
-                  <span className="text-[#505050]">{` ${t('ai.modelPicker.effortAdjust')}`}</span>
-                </div>
+                {高亮档位.length > 0 ? (
+                  <div className="mt-1">
+                    <span className="text-[#d77757]">{`${努力符号表[展示强度]} ${展示努力标签}`}</span>
+                    <span className="text-[#505050]">{` ${t('ai.modelPicker.effortAdjust')}`}</span>
+                  </div>
+                ) : (
+                  <div className="mt-1 text-[#505050]">{t('ai.modelPicker.effortUnsupported')}</div>
+                )}
                 <div className="italic text-[#9aa0aa]">{t('ai.modelPicker.confirmHint')}</div>
               </div>
             )}
@@ -503,7 +516,7 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
             <span className="text-[#ff6b80]" aria-hidden="true">
               {'>> '}
             </span>
-            <span className="text-[#ff6b80]">{`${解析模型(有效模型).名称} · think ${AI思考}${会话模型 ? ` · ${t('ai.modelPicker.sessionBadge')}` : ''}`}</span>
+            <span className="text-[#ff6b80]">{`${解析模型(有效模型).名称}${生效档位.length > 0 ? ` · think ${AI思考}` : ''}${会话模型 ? ` · ${t('ai.modelPicker.sessionBadge')}` : ''}`}</span>
             <span className="text-[#666]">{` ${t('ai.statusCycle')}`}</span>
           </span>
           <span className="shrink-0 text-[#666]">{进行中 || 压缩中 ? t('ai.busyHint') : t('ai.idleHint')}</span>

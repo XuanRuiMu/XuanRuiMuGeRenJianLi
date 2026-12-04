@@ -210,7 +210,7 @@ async function 调用OpenAI补全(
     temperature: 0.6,
     max_tokens: 网关最大令牌,
     stream: true,
-    reasoning_effort: 思考强度档,
+    ...(模型.思考档位.length > 0 ? { reasoning_effort: 思考强度档 } : {}),
   }
   const 用户问题 = 获取最后用户内容(消息表)
 
@@ -386,7 +386,7 @@ export async function 压缩对话(消息表: AI消息[], 选项: 聊天选项 =
         temperature: 0.3,
         max_tokens: 1024,
         response_format: { type: 'json_object' },
-        reasoning_effort: 'none',
+        ...(模型.思考档位.length > 0 ? { reasoning_effort: 'none' } : {}),
       }),
     },
     选项.signal,

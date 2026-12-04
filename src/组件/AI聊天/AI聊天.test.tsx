@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor, cleanup, act } from '@testing-libra
 import { AILiaoTian } from './AI聊天'
 import { useYingYongZhuangTai } from '../../状态/应用状态仓库'
 import { t, 翻译数组 } from '../../国际化/翻译'
-import { 默认模型ID, 默认模型名称 } from '../../智能/模型'
+import { 默认模型ID, 默认模型名称, 模型列表 } from '../../智能/模型'
 
 const 设置聊天打开 = vi.fn()
 const 清空AI消息 = vi.fn()
@@ -525,7 +525,9 @@ describe('AIChat', () => {
 
     expect(screen.getByTestId('model-picker')).toBeInTheDocument()
     expect(screen.getByTestId('model-option-1')).toHaveTextContent(默认模型名称)
-    expect(screen.queryByTestId('model-option-2')).not.toBeInTheDocument()
+    expect(screen.getAllByTestId(/^model-option-/)).toHaveLength(模型列表().length)
+    expect(screen.getByTestId('model-option-2')).toHaveTextContent(模型列表()[1].名称)
+    expect(screen.getByText(t('ai.modelPicker.specificHint'))).toBeInTheDocument()
     expect(执行异步变更).not.toHaveBeenCalled()
   })
 
@@ -534,7 +536,7 @@ describe('AIChat', () => {
 
     render(<AILiaoTian />)
     const 输入 = screen.getByRole('textbox', { name: t('ai.title') })
-    fireEvent.change(输入, { target: { value: '/model 2' } })
+    fireEvent.change(输入, { target: { value: '/model 9' } })
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
 
     expect(设置AI模型).not.toHaveBeenCalled()
@@ -569,6 +571,41 @@ describe('AIChat', () => {
     expect(第一行).toHaveTextContent(默认模型名称)
     expect(第一行).toHaveTextContent('✓')
     expect(执行异步变更).not.toHaveBeenCalled()
+  })
+
+  it('/model 列表里无档位模型显示「不支持思考档位」', () => {
+    模拟应用仓库.mockImplementation((选择器: (状态: unknown) => unknown) => 选择器(创建模拟状态({ 聊天打开: true })))
+
+    render(<AILiaoTian />)
+    const 输入 = screen.getByRole('textbox', { name: t('ai.title') }) as HTMLTextAreaElement
+    fireEvent.change(输入, { target: { value: '/model' } })
+    fireEvent.submit(输入.closest('form') as HTMLFormElement)
+
+    const 无档位下标 = 模型列表().findIndex((模型) => 模型.思考档位.length === 0)
+    for (let i = 0; i < 无档位下标; i++) fireEvent.keyDown(输入, { key: 'ArrowDown' })
+
+    expect(screen.getByText(t('ai.modelPicker.effortUnsupported'))).toBeInTheDocument()
+    expect(screen.queryByText(t('ai.modelPicker.effortAdjust'), { exact: false })).not.toBeInTheDocument()
+  })
+
+  it('选中无档位模型后状态条不显示 think，/think 提示不支持且不改档', () => {
+    const 无档位模型 = 模型列表().find((模型) => 模型.思考档位.length === 0)
+    expect(无档位模型).toBeDefined()
+    模拟应用仓库.mockImplementation((选择器: (状态: unknown) => unknown) =>
+      选择器(创建模拟状态({ 聊天打开: true, AI模型: 无档位模型!.id }))
+    )
+
+    render(<AILiaoTian />)
+    const 状态条 = screen.getByTestId('chat-status-line')
+    expect(状态条).toHaveTextContent(无档位模型!.名称)
+    expect(状态条).not.toHaveTextContent('· think')
+
+    const 输入 = screen.getByRole('textbox', { name: t('ai.title') })
+    fireEvent.change(输入, { target: { value: '/think' } })
+    fireEvent.submit(输入.closest('form') as HTMLFormElement)
+
+    expect(设置AI思考).not.toHaveBeenCalled()
+    expect(screen.getByText(t('ai.thinkUnsupported'))).toBeInTheDocument()
   })
 
   it('选择器内↑/↓移动高亮，⏎确认切换模型', () => {
@@ -1162,7 +1199,7 @@ describe('AIChat', () => {
     render(<AILiaoTian />)
     fireEvent.keyDown(window, { key: 'p', altKey: true })
     expect(设置AI模型).toHaveBeenCalledTimes(1)
-    expect(设置AI模型.mock.calls[0][0]).toBe(默认模型ID)
+    expect(设置AI模型.mock.calls[0][0]).toBe(模型列表()[1].id)
     expect(screen.getByText(t('ai.commands.modelSwitchedPrefix'), { exact: false })).toBeInTheDocument()
   })
 
@@ -1606,7 +1643,7 @@ describe('AIChat', () => {
     render(<AILiaoTian />)
     const 输入 = screen.getByRole('textbox', { name: t('ai.title') }) as HTMLTextAreaElement
     fireEvent.keyDown(输入, { key: 'Tab', shiftKey: true })
-    expect(设置AI模型).toHaveBeenCalledWith(默认模型ID)
+    expect(设置AI模型).toHaveBeenCalledWith(模型列表()[1].id)
     expect(screen.getByText(t('ai.commands.modelSwitchedPrefix'), { exact: false })).toBeInTheDocument()
   })
 
