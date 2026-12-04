@@ -177,7 +177,7 @@
 
     <section>
       <h2>个人概述</h2>
-      <p class="概述">以AI编程工具为主要开发手段，独立完成4个线上产品从需求到运维的全生命周期交付。长期处理多人联机系统的状态一致性与权限边界问题，将判定全部收敛至服务端；交付前执行类型检查、静态检查与自动化测试三级门禁。</p>
+      <p>以AI编程工具为主要开发方式，独立完成4个线上产品的全生命周期交付：由AI生成方案与代码，我在架构分层、数据归属、协议兼容、部署拓扑等根基性决策上介入拍板，其余实现交由AI执行，由我逐项验收。</p>
     </section>
 
     <section>
@@ -195,9 +195,9 @@
     <section>
       <h2>核心能力</h2>
       <ul>
-        <li><b>全栈独立交付</b>：独立交付4个线上项目，覆盖需求拆解、编码、测试、部署与线上运维全流程；对AI生成代码执行类型检查、静态检查与自动化测试三级验收，不以“可运行”作为交付标准。</li>
+        <li><b>与AI协同的交付方式</b>：与AI共同制定计划：AI出方案与代码，我在架构分层、数据归属、协议兼容、部署拓扑等根基性决策上干预并拍板；需求、编码、测试、部署、运维全流程由我独立完成并交付，AI产出的代码必须通过三级门禁才允许上线。</li>
         <li><b>公共底座与项目隔离</b>：账号池统一维护（恋爱吧与GTA6共用）、协议文本单一母本（两个项目各自生成派生版本，副本禁止手改）、AI模型组统一配置（恋爱吧与简历站共用）；各项目独立部署、互不影响，全部Docker化，环境可迁移。</li>
-        <li><b>服务端权威架构</b>：状态、经济、伤害、任务进度均由服务端判定，客户端仅负责表现层，前端数据篡改不生效；实现协议版本兼容（协议15兼容9–15）、断线重连、资源路径与部署基址错配修复。</li>
+        <li><b>服务端权威架构</b>：状态、经济、伤害、任务进度均由服务端判定，客户端仅负责表现层，前端数据篡改不生效；实现断线重连、协议15兼容9–15、资源路径与部署基址错配修复。</li>
         <li><b>部署与运维</b>：nginx + Let's Encrypt + Docker Compose，单台服务器承载3个站点，证书自动续期、接口限流与来源校验；自2019年起独立运维Minecraft服务器（195个插件、10余个世界）。</li>
         <li><b>技术培训</b>：B站8门计算机课程、200+人答疑群；一对一指导50+位毕业生完成选题至答辩。</li>
       </ul>
@@ -208,55 +208,82 @@
 
       <article>
         <div class="条目头">
-          <h3>GTA6联机版 <span>· 浏览器端多人开放世界（个人项目）</span></h3>
+          <h3>GTA6联机版　<span>浏览器端多人开放世界 · 个人项目 · 已上线 · 已开源</span></h3>
           <div class="时间">2026.11 – 至今</div>
         </div>
         <div class="链接">线上地址：<a href="https://gta6.xuanruimu.top/" target="_blank" rel="noopener noreferrer">https://gta6.xuanruimu.top/</a></div>
         <ul>
-          <li>实现浏览器端多人同世界开放世界，支持移动端运行：103条任务、载具驾驶与碰撞判定、枪战与掩体、台球/高尔夫/竞速玩法、店铺室内场景。</li>
-          <li>任务系统实机验收：103条任务全量通关，接取失败0次、卡死0次。</li>
-          <li>场景规模：全城37,353栋建筑中31,654栋支持进入店铺，另制作11间手工室内场景。</li>
-          <li>质量门禁：1,896条自动化测试（137个测试文件），类型检查0错误、静态检查0告警；客户端与服务端共208个源文件，约8.2万行。</li>
-          <li>技术：TypeScript + Vite + Three.js + Rapier物理引擎；Node/Express + WebSocket + PostgreSQL实现服务端判定；nginx + HTTPS部署。</li>
+          <li>整体：在浏览器里做出一个多人同世界的开放世界，电脑、平板、手机都能进同一个世界，共用同一份存档与规则。</li>
+          <li>网页联机：浏览器本身不支持长连接游戏，用WebSocket维持双向通道，判定全部放在服务端，客户端只做表现；掉线后重连回到原状态，不用重新进房间。</li>
+          <li>端游手游互通：同一套协议与数据结构同时驱动键鼠与触屏（手机端为左侧摇杆），两种端进同一房间、看同一份世界状态，不做两套服务端。</li>
+          <li>协议兼容：协议15向下兼容9–15，客户端与服务端可分别升级，升级期不必全员强制更新。</li>
+          <li>场景规模：全城37,353栋建筑中31,654栋可进店铺，另有11间手工室内场景。</li>
+          <li>质量门禁：1,896条自动化测试（137个测试文件），类型检查0错误、静态检查0告警；客户端与服务端208个源文件约8.2万行。</li>
+          <li>技术：TypeScript + Vite + Three.js + Rapier物理引擎；Node/Express + WebSocket + PostgreSQL；nginx + HTTPS部署。</li>
         </ul>
       </article>
 
       <article>
         <div class="条目头">
-          <h3>和我恋爱吧 <span>· AI恋爱模拟全栈应用（已上线）</span></h3>
+          <h3>和我恋爱吧　<span>AI恋爱模拟全栈应用 · 个人项目 · 已上线 · 已开源</span></h3>
           <div class="时间">2026.05 – 至今</div>
         </div>
         <div class="链接">线上地址：<a href="https://hewolianaiba.xuanruimu.top/login" target="_blank" rel="noopener noreferrer">https://hewolianaiba.xuanruimu.top/login</a></div>
         <ul>
-          <li>实现浏览器端AI恋爱模拟：实时聊天、好感度、AI军师建议、好友与挑战玩法，配套7个面板的运营后台。</li>
-          <li>规模：18个前端页面、18个后端业务路由模块，后端220个源文件约5.1万行，338个测试文件。</li>
-          <li>链路验证：注册至聊天全链路已在线上跑通。</li>
-          <li>技术：Vue 3 + TypeScript + Pinia + Socket.IO + Three.js；Express 5 + PostgreSQL + Redis；接入DeepSeek等大模型，自建Prompt构建、对话摘要与关键事件提取；Docker Compose + nginx部署。</li>
+          <li>整体：一款能实时聊天的AI恋爱模拟应用，含好感度、AI军师建议、好友与挑战玩法，配套7个面板的运营后台。</li>
+          <li>实时通信：聊天与好友状态通过Socket.IO实时推送，服务端按会话分发，客户端只渲染。</li>
+          <li>AI接入：接入DeepSeek等大模型，自建Prompt构建、对话摘要与关键事件提取，长对话不超上下文，关键情节被记成结构化事件供后续复用。</li>
+          <li>规模：18个前端页面、18个后端业务路由模块，后端220个源文件约5.1万行，338个测试文件；注册至聊天全链路已在线上跑通。</li>
+          <li>技术：Vue 3 + TypeScript + Pinia + Socket.IO + Three.js；Express 5 + PostgreSQL + Redis；Docker Compose + nginx部署。</li>
         </ul>
       </article>
 
       <article>
         <div class="条目头">
-          <h3>暮澜纪元 <span>· Minecraft MMORPG服务端插件（开源）</span></h3>
+          <h3>暮澜纪元　<span>Minecraft MMORPG服务端插件 · 个人项目 · 已开源 · 长期在线</span></h3>
           <div class="时间">2025 – 至今</div>
         </div>
         <div class="链接">开源地址：<a href="https://github.com/XuanRuiMu/XRMChaJian" target="_blank" rel="noopener noreferrer">https://github.com/XuanRuiMu/XRMChaJian</a></div>
         <ul>
-          <li>独立开发8世界/32职业MMORPG服务端插件：职业、战斗、天赋、任务、组队、乐器、驭空术，随上游版本迭代维护。</li>
-          <li>规模：429个Java文件约9万行（含161个测试文件）。</li>
-          <li>运维：配套服务器自2019年起独立运维，195个插件、10余个世界长期在线。</li>
+          <li>整体：给Minecraft服务器写的一整套MMORPG玩法系统，8个世界、32个职业，职业、战斗、天赋、任务、组队、乐器、驭空术都在里面跑。</li>
+          <li>难点：32个职业的伤害与冷却全部服务端计算，玩家改客户端改不动数值；上游游戏版本持续更新，系统跟着迭代，不推倒重写。</li>
+          <li>规模：429个Java文件约9万行（含161个测试文件）；配套服务器自2019年起独立运维，195个插件、10余个世界长期在线。</li>
           <li>技术：Java 25 + Purpur API + Guice 7 + HikariCP + MySQL；Gradle Kotlin DSL构建，JUnit 6测试。</li>
         </ul>
       </article>
 
       <article>
         <div class="条目头">
-          <h3>其他项目</h3>
+          <h3>在线简历站　<span>本站 · 3D个人站 · 个人项目 · 已上线 · 已开源</span></h3>
+          <div class="时间">2026.09 – 至今</div>
+        </div>
+        <div class="链接">线上地址：<a href="https://gerenjianli.xuanruimu.top/" target="_blank" rel="noopener noreferrer">https://gerenjianli.xuanruimu.top/</a></div>
+        <ul>
+          <li>整体：你现在打开的这个站，3D场景、命令面板、AI问答与PWA离线（断网也能打开）都在里面。</li>
+          <li>难点：AI问答的密钥只在服务端注入、不下发前端，并对请求做来源校验与限流，页面被搬走也用不了。</li>
+          <li>规模：196个ts/tsx源文件、77个测试文件。</li>
+          <li>技术：React 19 + Three.js + Vite；nginx反向代理 + Let's Encrypt。</li>
+        </ul>
+      </article>
+
+      <article>
+        <div class="条目头">
+          <h3>羊来3D直播舞台　<span>纯前端互动舞台 · 个人项目 · 已上线 · 已开源</span></h3>
+        </div>
+        <div class="链接">线上地址：<a href="https://xuanruimu.github.io/YangLai/" target="_blank" rel="noopener noreferrer">https://xuanruimu.github.io/YangLai/</a></div>
+        <ul>
+          <li>整体：一个给直播间用的3D互动舞台，观众点赞连击会触发效果、可以把道具拖到主播身上整蛊，还有弹幕彩蛋与战报海报。</li>
+          <li>技术：纯前端Three.js实现，无后端依赖，可直接托管在静态站点。</li>
+        </ul>
+      </article>
+
+      <article>
+        <div class="条目头">
+          <h3>其他开源</h3>
         </div>
         <ul>
-          <li>在线简历站（gerenjianli.xuanruimu.top）：React 19 + Three.js的3D个人站，含命令面板、AI问答、PWA离线；196个ts/tsx源文件、77个测试文件。</li>
-          <li>羊来3D直播舞台（xuanruimu.github.io/YangLai）：纯前端Three.js互动舞台，实现点赞连击、道具拖拽、弹幕彩蛋与战报海报。</li>
           <li>loop-engineering（github.com/XuanRuiMu/loop-engineering）：面向通用大模型的多角色协作工具包，9个Agent技能开源。</li>
+          <li>以上项目的源码同在我的GitHub主页（github.com/XuanRuiMu），共7个公开仓库。</li>
         </ul>
       </article>
     </section>
@@ -285,7 +312,6 @@
     <section>
       <h2>其他</h2>
       <ul>
-        <li>作品与线上站点：3个站点在运行（简历站/恋爱吧/GTA6联机版），GitHub 7个公开仓库。</li>
         <li>内容创作：B站8门计算机课程、原创相声《传统与科技》、暮澜纪元世界观小说与游戏界面设计。</li>
       </ul>
     </section>
