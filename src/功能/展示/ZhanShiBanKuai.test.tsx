@@ -635,7 +635,10 @@ describe('跑马灯布局不变量测量', () => {
     const 轨道 = document.querySelector('.showcase-marquee') as HTMLElement
     expect(轨道.children).toHaveLength(6)
 
-    expect(轨道.style.transform).toBe('translate3d(-500px, 0, 0)')
+    const 括号内容 = (轨道.style.transform.match(/\(([^)]*)\)/) || [])[1] || ''
+    const 变换数值 = 括号内容.split(',').map((项) => Number(项.trim().replace('px', '')))
+    expect(轨道.style.transform).toContain('translate3d')
+    expect(变换数值).toEqual([-500, 0, 0])
   })
 })
 
