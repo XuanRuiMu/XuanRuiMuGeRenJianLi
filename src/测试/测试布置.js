@@ -137,7 +137,7 @@ if (typeof window !== 'undefined') {
 }
 
 if (typeof window !== 'undefined') {
-  let 有本地存储 = false
+  let 有本地存储
   try {
     有本地存储 = window.localStorage != null
   } catch {

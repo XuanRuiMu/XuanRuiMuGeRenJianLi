@@ -143,7 +143,7 @@ function LianXiLianJieXuanRanQi() {
     }
   }
   const 尝试唤起 = (地址: string) => {
-    let 可打开 = false
+    let 可打开
     try {
       const 解析 = new URL(地址)
       可打开 =
