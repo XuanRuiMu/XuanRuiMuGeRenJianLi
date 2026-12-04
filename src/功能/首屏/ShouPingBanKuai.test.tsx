@@ -28,8 +28,8 @@ describe('HeroSection', () => {
     render(<ShouPingBanKuai />)
     expect(screen.getByRole('heading', { name: 个人信息.name })).toBeInTheDocument()
 
-    expect(screen.getByTestId('hero-signature')).toHaveAttribute('src', '/images/签字-alpha.webp')
-    expect(screen.getByTestId('hero-signature').getAttribute('class') ?? '').toContain('dark:invert')
+    expect(screen.getByTestId('hero-signature')).toHaveTextContent(个人信息.name)
+    expect(screen.getByTestId('hero-signature').getAttribute('class') ?? '').toContain('font-display')
     expect(screen.getByTestId('role-typewriter')).toBeInTheDocument()
 
     expect(screen.getByTestId('tech-ascii-canvas')).toBeInTheDocument()
