@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { 深度求索端点 } from './深度求索配置'
+import { 网关端点 } from './模型网关配置'
 import { 模型列表, 解析模型 } from './模型'
 
 const 项目根 = path.resolve(__dirname, '../..')
@@ -44,8 +44,9 @@ describe('FP-05 前端零密钥守卫', () => {
   })
 
   it('模型定义字段集合封闭，重新加回凭据字段即红', () => {
+    const 允许字段 = ['id', '名称', '供应商', '端点', '思考档位', '上下文标签']
     for (const 模型 of 模型列表()) {
-      expect(Object.keys(模型).sort()).toEqual(['id', '上下文标签', '供应商', '端点'])
+      expect(Object.keys(模型).filter((键) => !允许字段.includes(键))).toEqual([])
       expect(模型).not.toHaveProperty('apiKey')
     }
   })
@@ -59,7 +60,7 @@ describe('FP-05 前端零密钥守卫', () => {
   })
 
   it('端点恒为同源相对路径（由代理层转发并注入凭据）', () => {
-    expect(深度求索端点).toMatch(/^\/api\//)
+    expect(网关端点).toMatch(/^\/api\//)
     expect(解析模型().端点).toMatch(/^\/api\//)
   })
 

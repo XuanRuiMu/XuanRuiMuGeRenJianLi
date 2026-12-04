@@ -7,12 +7,13 @@ import {
   步进思考强度,
   循环思考强度,
   默认思考强度,
+  思考强度顺序,
   读取已选模型ID,
   持久化已选模型ID,
 } from './模型'
 
 describe('模型注册表', () => {
-  it('仅保留 DeepSeek 默认模型', () => {
+  it('仅保留网关默认模型', () => {
     const 标识 = 模型列表().map((模型) => 模型.id)
     expect(标识).toEqual([默认模型ID])
   })
@@ -55,23 +56,28 @@ describe('已选模型 ID 持久化（外部输入白名单）', () => {
 })
 
 describe('思考强度档位', () => {
-  it('默认强度为 high（对齐 DeepSeek 官方默认 effort）', () => {
+  it('六档与 magpie 路由组报出的 none/low/medium/high/xhigh/max 一致', () => {
+    expect(思考强度顺序).toEqual(['none', 'low', 'medium', 'high', 'xhigh', 'max'])
+  })
+
+  it('默认强度为 high', () => {
     expect(默认思考强度).toBe('high')
   })
 
   it('步进在两端钳制不循环', () => {
-    expect(步进思考强度('off', -1)).toBe('off')
-    expect(步进思考强度('off', 1)).toBe('low')
-    expect(步进思考强度('low', 1)).toBe('high')
-    expect(步进思考强度('high', 1)).toBe('max')
+    expect(步进思考强度('none', -1)).toBe('none')
+    expect(步进思考强度('none', 1)).toBe('low')
+    expect(步进思考强度('medium', 1)).toBe('high')
     expect(步进思考强度('max', 1)).toBe('max')
-    expect(步进思考强度('max', -1)).toBe('high')
+    expect(步进思考强度('max', -1)).toBe('xhigh')
   })
 
-  it('循环按 off→low→high→max→off 轮换', () => {
-    expect(循环思考强度('off')).toBe('low')
-    expect(循环思考强度('low')).toBe('high')
-    expect(循环思考强度('high')).toBe('max')
-    expect(循环思考强度('max')).toBe('off')
+  it('循环按 none→low→medium→high→xhigh→max→none 轮换', () => {
+    expect(循环思考强度('none')).toBe('low')
+    expect(循环思考强度('low')).toBe('medium')
+    expect(循环思考强度('medium')).toBe('high')
+    expect(循环思考强度('high')).toBe('xhigh')
+    expect(循环思考强度('xhigh')).toBe('max')
+    expect(循环思考强度('max')).toBe('none')
   })
 })

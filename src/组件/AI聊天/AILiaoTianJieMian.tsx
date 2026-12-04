@@ -1,7 +1,7 @@
 import { X, Loader2, RefreshCw, ImagePlus } from 'lucide-react'
 import { 合并类名 } from '../../库/工具'
 import { t, 翻译数组 } from '../../国际化/翻译'
-import { 模型列表 } from '../../智能/模型'
+import { 模型列表, 解析模型 } from '../../智能/模型'
 import { 有可见正文 } from '../../智能/结构化输出'
 import { JieMianZuJianXuanRanQi } from './界面组件注册表'
 import { 渲染Markdown, 工具轨迹描述, 努力符号表 } from './AI聊天工具'
@@ -141,7 +141,7 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
               <span className="text-[#999999]">{` ${t('ai.headerVersion')}`}</span>
             </div>
             <div className="truncate text-[10px] text-[#999999]" data-testid="chat-header-status">
-              {`${有效模型} · ${t('ai.headerBilling')}`}
+              {`${解析模型(有效模型).名称} · ${t('ai.headerBilling')}`}
             </div>
             <div className="truncate text-[10px] text-[#999999]">{t('ai.headerCwd')}</div>
           </div>
@@ -269,7 +269,7 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
                 <div className="font-bold text-[#b1b9f9]">{t('ai.modelPicker.selectTitle')}</div>
                 <div className="whitespace-pre-wrap text-[#9aa0aa]">{t('ai.modelPicker.selectDesc')}</div>
                 {会话模型 && (
-                  <div className="text-[#9aa0aa]">{`${t('ai.modelPicker.sessionLinePrefix')} ${会话模型} ${t('ai.modelPicker.sessionLineSuffix')}`}</div>
+                  <div className="text-[#9aa0aa]">{`${t('ai.modelPicker.sessionLinePrefix')} ${解析模型(会话模型).名称} ${t('ai.modelPicker.sessionLineSuffix')}`}</div>
                 )}
                 <div className="mt-1 flex flex-col">
                   {模型列表().map((模型, 下标) => {
@@ -282,7 +282,7 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
                         </span>
                         <span className="text-[#9aa0aa]">{`${下标 + 1}.`}</span>
                         <span className={当前生效 ? 'text-[#4eba65]' : 高亮 ? 'text-[#b1b9f9]' : 'text-[#9aa0aa]'}>
-                          {模型.id}
+                          {模型.名称}
                           {当前生效 && <span className="text-[#af87ff]"> ✓</span>}
                         </span>
                       </div>
@@ -503,7 +503,7 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
             <span className="text-[#ff6b80]" aria-hidden="true">
               {'>> '}
             </span>
-            <span className="text-[#ff6b80]">{`${有效模型} · think ${AI思考}${会话模型 ? ` · ${t('ai.modelPicker.sessionBadge')}` : ''}`}</span>
+            <span className="text-[#ff6b80]">{`${解析模型(有效模型).名称} · think ${AI思考}${会话模型 ? ` · ${t('ai.modelPicker.sessionBadge')}` : ''}`}</span>
             <span className="text-[#666]">{` ${t('ai.statusCycle')}`}</span>
           </span>
           <span className="shrink-0 text-[#666]">{进行中 || 压缩中 ? t('ai.busyHint') : t('ai.idleHint')}</span>

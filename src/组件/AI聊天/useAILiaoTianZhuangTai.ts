@@ -3,7 +3,15 @@ import { useYingYongZhuangTai } from '../../状态/应用状态仓库'
 import type { AI消息 } from '../../状态/应用状态仓库'
 import { t, 翻译数组 } from '../../国际化/翻译'
 import { useLiaoTianFuWu, 压缩对话, 是否中断错误 } from '../../智能/聊天服务'
-import { 模型列表, 循环思考强度, 步进思考强度, 思考强度顺序 } from '../../智能/模型'
+import {
+  模型列表,
+  解析模型,
+  档位内默认强度,
+  循环思考强度,
+  步进思考强度,
+  思考强度顺序,
+  type 模型定义,
+} from '../../智能/模型'
 import { 生成追问建议 } from '../../智能/追问建议'
 import {
   每条消息图片上限,
@@ -248,23 +256,32 @@ export function useAILiaoTianZhuangTai() {
   }, [])
 
   const 切换思考 = useCallback(() => {
-    const 下一个 = 循环思考强度(AI思考)
+    const 档位 = 解析模型(会话模型Ref.current ?? AI模型引用.current).思考档位
+    const 下一个 = 循环思考强度(AI思考, 档位)
     设置AI思考(下一个)
     if (模型选择下标 === null) {
       设置系统行表([t('ai.thinkLevel').replace('{level}', 下一个)])
     }
   }, [AI思考, 设置AI思考, 模型选择下标])
 
+  const 应用模型 = useCallback(
+    (目标: 模型定义) => {
+      设置AI模型(目标.id)
+      设置会话模型(null)
+      设置模型选择下标(null)
+      if (!目标.思考档位.includes(AI思考)) 设置AI思考(档位内默认强度(目标.思考档位))
+      设置系统行表([`${t('ai.commands.modelSwitchedPrefix')}${目标.名称}`])
+    },
+    [AI思考, 设置AI模型, 设置AI思考]
+  )
+
   const 切换到下一个模型 = useCallback(() => {
     const 列表 = 模型列表()
     const 当前 = 列表.findIndex((模型) => 模型.id === (会话模型Ref.current ?? AI模型引用.current))
     const 下一个 = 列表[(当前 + 1) % 列表.length] ?? 列表[0]
     if (!下一个) return
-    设置AI模型(下一个.id)
-    设置会话模型(null)
-    设置模型选择下标(null)
-    设置系统行表([`${t('ai.commands.modelSwitchedPrefix')}${下一个.id}`])
-  }, [设置AI模型])
+    应用模型(下一个)
+  }, [应用模型])
 
   const 运行命令 = useCallback(
     async (原始: string) => {
@@ -303,13 +320,14 @@ export function useAILiaoTianZhuangTai() {
         case '/status': {
           const 历史数 = AI消息引用.current.length
           const 生效模型 = 会话模型Ref.current ?? AI模型引用.current
-          const 当前模型 = 模型列表().find((模型) => 模型.id === 生效模型)?.id ?? 生效模型
+          const 当前模型 = 解析模型(生效模型)
+          const 上下文行 = 当前模型.上下文标签 ? [`${t('ai.commands.statusContext')}：${当前模型.上下文标签}`] : []
           设置系统行表([
-            `${t('ai.commands.statusModel')}：${当前模型}${会话模型Ref.current ? ` · ${t('ai.modelPicker.sessionBadge')}` : ''}`,
+            `${t('ai.commands.statusModel')}：${当前模型.名称}（${当前模型.id}）${会话模型Ref.current ? ` · ${t('ai.modelPicker.sessionBadge')}` : ''}`,
             `${t('ai.commands.statusThinking')}：${AI思考}`,
             `${t('ai.commands.statusMessages')}：${历史数}`,
             `${t('ai.commands.statusQueued')}：${排队中.length}`,
-            `${t('ai.commands.statusContext')}：${模型列表().find((模型) => 模型.id === 生效模型)?.上下文标签 ?? '—'}`,
+            ...上下文行,
           ])
           break
         }
@@ -325,9 +343,7 @@ export function useAILiaoTianZhuangTai() {
             设置系统行表([`${t('ai.commands.modelUnknownPrefix')}${参数}${t('ai.commands.unknownSuffix')}`])
             break
           }
-          设置AI模型(目标.id)
-          设置会话模型(null)
-          设置系统行表([`${t('ai.commands.modelSwitchedPrefix')}${目标.id}`])
+          应用模型(目标)
           break
         }
         case '/resume': {
@@ -400,7 +416,7 @@ export function useAILiaoTianZhuangTai() {
       添加AI消息,
       聊天变更,
       切换思考,
-      设置AI模型,
+      应用模型,
       暂存会话,
       恢复会话,
       打开模型选择,
@@ -648,8 +664,9 @@ export function useAILiaoTianZhuangTai() {
           const 目标 = 模型列表()[模型选择下标 ?? 0]
           if (目标) {
             设置会话模型(目标.id)
+            if (!目标.思考档位.includes(AI思考)) 设置AI思考(档位内默认强度(目标.思考档位))
             设置系统行表([
-              `${t('ai.modelPicker.sessionOnlyPrefix')} ${目标.id} ${t('ai.modelPicker.sessionOnlySuffix')}`,
+              `${t('ai.modelPicker.sessionOnlyPrefix')} ${目标.名称} ${t('ai.modelPicker.sessionOnlySuffix')}`,
             ])
           }
           设置模型选择下标(null)
@@ -658,11 +675,7 @@ export function useAILiaoTianZhuangTai() {
         if (/^[1-9]$/.test(事件.key)) {
           事件.preventDefault()
           const 目标 = 模型列表()[Number(事件.key) - 1]
-          if (目标) {
-            设置AI模型(目标.id)
-            设置会话模型(null)
-            设置系统行表([`${t('ai.commands.modelSwitchedPrefix')}${目标.id}`])
-          }
+          if (目标) 应用模型(目标)
           设置模型选择下标(null)
           return
         }
@@ -671,11 +684,7 @@ export function useAILiaoTianZhuangTai() {
         if (选择器接管) {
           事件.preventDefault()
           const 目标 = 模型列表()[模型选择下标 ?? 0]
-          if (目标) {
-            设置AI模型(目标.id)
-            设置会话模型(null)
-            设置系统行表([`${t('ai.commands.modelSwitchedPrefix')}${目标.id}`])
-          }
+          if (目标) 应用模型(目标)
           设置模型选择下标(null)
           return
         }
@@ -713,7 +722,8 @@ export function useAILiaoTianZhuangTai() {
       if ((事件.key === 'ArrowLeft' || 事件.key === 'ArrowRight') && 选择器接管) {
         if (事件.nativeEvent.isComposing) return
         事件.preventDefault()
-        const 下一个 = 步进思考强度(AI思考, 事件.key === 'ArrowRight' ? 1 : -1)
+        const 档位 = 解析模型(会话模型Ref.current ?? AI模型引用.current).思考档位
+        const 下一个 = 步进思考强度(AI思考, 事件.key === 'ArrowRight' ? 1 : -1, 档位)
         if (下一个 !== AI思考) {
           设置AI思考(下一个)
         }
@@ -764,8 +774,8 @@ export function useAILiaoTianZhuangTai() {
       打开模型选择,
       AI思考,
       设置AI思考,
-      设置AI模型,
       设置会话模型,
+      应用模型,
       切换到下一个模型,
     ]
   )

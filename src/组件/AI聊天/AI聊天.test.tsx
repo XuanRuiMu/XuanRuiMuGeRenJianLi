@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor, cleanup, act } from '@testing-libra
 import { AILiaoTian } from './AI聊天'
 import { useYingYongZhuangTai } from '../../状态/应用状态仓库'
 import { t, 翻译数组 } from '../../国际化/翻译'
+import { 默认模型ID, 默认模型名称 } from '../../智能/模型'
 
 const 设置聊天打开 = vi.fn()
 const 清空AI消息 = vi.fn()
@@ -67,7 +68,7 @@ function 创建模拟状态(覆盖项: Record<string, unknown> = {}) {
     聊天打开: false,
     设置聊天打开,
     AI消息表: 模拟AI消息表,
-    AI模型: 'deepseek-v4.1-flash-expires-on-0910',
+    AI模型: 默认模型ID,
     AI思考强度: 'high',
     暂存的会话: [],
     添加AI消息: vi.fn((消息) => {
@@ -144,7 +145,7 @@ describe('AIChat', () => {
     render(<AILiaoTian />)
     const 状态条 = await screen.findByTestId('chat-status-line')
     expect(状态条).toHaveTextContent('>>')
-    expect(状态条).toHaveTextContent('deepseek-v4.1-flash-expires-on-0910 · think high')
+    expect(状态条).toHaveTextContent(`${默认模型名称} · think high`)
     expect(状态条).toHaveTextContent(t('ai.statusCycle'))
   })
 
@@ -158,8 +159,8 @@ describe('AIChat', () => {
     fireEvent.change(输入, { target: { value: '/think' } })
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
 
-    expect(设置AI思考).toHaveBeenCalledWith('max')
-    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'max'))).toBeInTheDocument()
+    expect(设置AI思考).toHaveBeenCalledWith('xhigh')
+    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'xhigh'))).toBeInTheDocument()
   })
 
   function 创建图片文件(type = 'image/png', 尺寸 = 8): File {
@@ -523,7 +524,7 @@ describe('AIChat', () => {
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
 
     expect(screen.getByTestId('model-picker')).toBeInTheDocument()
-    expect(screen.getByTestId('model-option-1')).toHaveTextContent('deepseek-v4.1-flash-expires-on-0910')
+    expect(screen.getByTestId('model-option-1')).toHaveTextContent(默认模型名称)
     expect(screen.queryByTestId('model-option-2')).not.toBeInTheDocument()
     expect(执行异步变更).not.toHaveBeenCalled()
   })
@@ -565,7 +566,7 @@ describe('AIChat', () => {
     expect(screen.getByText(t('ai.modelPicker.confirmHint'))).toBeInTheDocument()
     const 第一行 = screen.getByTestId('model-option-1')
     expect(第一行).toHaveTextContent('❯')
-    expect(第一行).toHaveTextContent('deepseek-v4.1-flash-expires-on-0910')
+    expect(第一行).toHaveTextContent(默认模型名称)
     expect(第一行).toHaveTextContent('✓')
     expect(执行异步变更).not.toHaveBeenCalled()
   })
@@ -585,8 +586,8 @@ describe('AIChat', () => {
     expect(screen.getByTestId('model-option-1')).toHaveTextContent('❯')
 
     fireEvent.keyDown(输入, { key: 'Enter' })
-    expect(设置AI模型).toHaveBeenCalledWith('deepseek-v4.1-flash-expires-on-0910')
-    expect(screen.getByText(/已切换模型：deepseek-v4\.1-flash-expires-on-0910/)).toBeInTheDocument()
+    expect(设置AI模型).toHaveBeenCalledWith(默认模型ID)
+    expect(screen.getByText(`已切换模型：${默认模型名称}`)).toBeInTheDocument()
     expect(执行异步变更).not.toHaveBeenCalled()
   })
 
@@ -601,10 +602,10 @@ describe('AIChat', () => {
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
 
     fireEvent.keyDown(输入, { key: 'ArrowRight' })
-    expect(设置AI思考).toHaveBeenCalledWith('max')
+    expect(设置AI思考).toHaveBeenCalledWith('xhigh')
 
     fireEvent.keyDown(输入, { key: 'ArrowLeft' })
-    expect(设置AI思考).toHaveBeenCalledWith('low')
+    expect(设置AI思考).toHaveBeenCalledWith('medium')
     expect(执行异步变更).not.toHaveBeenCalled()
   })
 
@@ -768,14 +769,14 @@ describe('AIChat', () => {
     const 输入 = screen.getByRole('textbox', { name: t('ai.title') })
     fireEvent.change(输入, { target: { value: '/think' } })
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
-    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'max'))).toBeInTheDocument()
+    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'xhigh'))).toBeInTheDocument()
 
     模拟运行时.isPending = true
     通知模拟状态()
     fireEvent.change(输入, { target: { value: '排队第二条' } })
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
 
-    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'max'))).toBeInTheDocument()
+    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'xhigh'))).toBeInTheDocument()
     expect(screen.getByText(/排队第二条/)).toBeInTheDocument()
     expect(screen.getByText(t('ai.queue.hint'))).toBeInTheDocument()
   })
@@ -1149,19 +1150,19 @@ describe('AIChat', () => {
 
     render(<AILiaoTian />)
     fireEvent.keyDown(window, { key: 't', altKey: true })
-    expect(设置AI思考).toHaveBeenCalledWith('max')
-    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'max'))).toBeInTheDocument()
+    expect(设置AI思考).toHaveBeenCalledWith('xhigh')
+    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'xhigh'))).toBeInTheDocument()
   })
 
   it('Alt+P 轮换模型并输出切换行', () => {
     模拟应用仓库.mockImplementation((选择器: (状态: unknown) => unknown) =>
-      选择器(创建模拟状态({ 聊天打开: true, AI模型: 'deepseek-v4.1-flash-expires-on-0910' }))
+      选择器(创建模拟状态({ 聊天打开: true, AI模型: 默认模型ID }))
     )
 
     render(<AILiaoTian />)
     fireEvent.keyDown(window, { key: 'p', altKey: true })
     expect(设置AI模型).toHaveBeenCalledTimes(1)
-    expect(设置AI模型.mock.calls[0][0]).toBe('deepseek-v4.1-flash-expires-on-0910')
+    expect(设置AI模型.mock.calls[0][0]).toBe(默认模型ID)
     expect(screen.getByText(t('ai.commands.modelSwitchedPrefix'), { exact: false })).toBeInTheDocument()
   })
 
@@ -1492,7 +1493,7 @@ describe('AIChat', () => {
     expect(screen.getByText(t('ai.headerName'))).toBeInTheDocument()
     expect(screen.getByTestId('header-name')).toHaveClass('xuan-harness-rolling-gradient')
     const 标题状态 = screen.getByTestId('chat-header-status')
-    expect(标题状态).toHaveTextContent('deepseek-v4.1-flash-expires-on-0910')
+    expect(标题状态).toHaveTextContent(默认模型名称)
     expect(标题状态).toHaveTextContent(t('ai.headerBilling'))
     expect(screen.getByText(t('ai.headerCwd'))).toBeInTheDocument()
     expect(screen.queryByTitle(t('ai.commands.modelHint'))).not.toBeInTheDocument()
@@ -1579,9 +1580,7 @@ describe('AIChat', () => {
     fireEvent.change(输入, { target: { value: '你好' } })
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
     await waitFor(() => {
-      expect(执行异步变更).toHaveBeenCalledWith(
-        expect.objectContaining({ 模型: 'deepseek-v4.1-flash-expires-on-0910' })
-      )
+      expect(执行异步变更).toHaveBeenCalledWith(expect.objectContaining({ 模型: 默认模型ID }))
     })
   })
 
@@ -1594,20 +1593,20 @@ describe('AIChat', () => {
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
 
     fireEvent.keyDown(输入, { key: '1' })
-    expect(设置AI模型).toHaveBeenCalledWith('deepseek-v4.1-flash-expires-on-0910')
+    expect(设置AI模型).toHaveBeenCalledWith(默认模型ID)
     expect(screen.queryByTestId('model-picker')).not.toBeInTheDocument()
     expect(执行异步变更).not.toHaveBeenCalled()
   })
 
   it('Shift+Tab 轮换默认模型', () => {
     模拟应用仓库.mockImplementation((选择器: (状态: unknown) => unknown) =>
-      选择器(创建模拟状态({ 聊天打开: true, AI模型: 'deepseek-v4.1-flash-expires-on-0910' }))
+      选择器(创建模拟状态({ 聊天打开: true, AI模型: 默认模型ID }))
     )
 
     render(<AILiaoTian />)
     const 输入 = screen.getByRole('textbox', { name: t('ai.title') }) as HTMLTextAreaElement
     fireEvent.keyDown(输入, { key: 'Tab', shiftKey: true })
-    expect(设置AI模型).toHaveBeenCalledWith('deepseek-v4.1-flash-expires-on-0910')
+    expect(设置AI模型).toHaveBeenCalledWith(默认模型ID)
     expect(screen.getByText(t('ai.commands.modelSwitchedPrefix'), { exact: false })).toBeInTheDocument()
   })
 

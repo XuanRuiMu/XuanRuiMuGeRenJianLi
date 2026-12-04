@@ -30,8 +30,8 @@ describe('useAppStore', () => {
     const { 设置AI思考 } = useYingYongZhuangTai.getState()
     设置AI思考('max')
     expect(useYingYongZhuangTai.getState().AI思考强度).toBe('max')
-    设置AI思考('off')
-    expect(useYingYongZhuangTai.getState().AI思考强度).toBe('off')
+    设置AI思考('none')
+    expect(useYingYongZhuangTai.getState().AI思考强度).toBe('none')
   })
 
   it('should set active section', () => {

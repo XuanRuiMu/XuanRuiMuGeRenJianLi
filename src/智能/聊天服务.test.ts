@@ -2,8 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { 发送聊天消息, 压缩对话, 是否超时错误, 是否中断错误 } from './聊天服务'
 import { 有可见正文 } from './结构化输出'
 import { 个人信息 } from '../数据/个人信息'
-import { 深度求索模型, 深度求索端点 } from './深度求索配置'
+import { 网关模型ID, 网关端点 } from './模型网关配置'
 import { useYingYongZhuangTai } from '../状态/应用状态仓库'
+import { 思考强度顺序 } from './模型'
 
 const 模拟请求 = vi.fn()
 
@@ -11,7 +12,7 @@ describe('chatService', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', 模拟请求)
 
-    useYingYongZhuangTai.setState({ AI思考强度: 'high', AI模型: 'deepseek-v4.1-flash-expires-on-0910' })
+    useYingYongZhuangTai.setState({ AI思考强度: 'high', AI模型: 网关模型ID })
   })
 
   afterEach(() => {
@@ -58,7 +59,7 @@ describe('chatService', () => {
     expect(结果.message.组件).toEqual({ type: 'Timeline', scope: 'education' })
   })
 
-  it('calls the DeepSeek endpoint with the configured model and API key', async () => {
+  it('calls the magpie gateway endpoint with the routing group and no client credential', async () => {
     模拟请求.mockResolvedValueOnce({
       ok: true,
       json: async () => ({
@@ -70,14 +71,13 @@ describe('chatService', () => {
 
     expect(模拟请求).toHaveBeenCalledTimes(1)
     const 调用参数 = 模拟请求.mock.calls[0] as [string, RequestInit]
-    expect(调用参数[0]).toBe(深度求索端点)
+    expect(调用参数[0]).toBe(网关端点)
 
     expect((调用参数[1].headers as Record<string, string>).Authorization).toBeUndefined()
     expect((调用参数[1].headers as Record<string, string>)['Content-Type']).toBe('application/json')
     const 主体 = JSON.parse((调用参数[1].body as string) ?? '{}')
-    expect(主体.model).toBe(深度求索模型)
-    expect(主体.thinking).toEqual({ type: 'enabled' })
-
+    expect(主体.model).toBe(网关模型ID)
+    expect(主体.thinking).toBeUndefined()
     expect(主体.reasoning_effort).toBe('high')
     expect(结果.message.content).toBe('DeepSeek 回答')
 
@@ -85,8 +85,8 @@ describe('chatService', () => {
     expect(结果.meta.命中数).toBeGreaterThanOrEqual(0)
   })
 
-  it('聊天链路全程不发 response_format（官方不推荐与 thinking 同开）', async () => {
-    for (const 强度 of ['off', 'low', 'high', 'max'] as const) {
+  it('聊天链路全程不发 response_format', async () => {
+    for (const 强度 of ['none', 'low', 'medium', 'high', 'xhigh', 'max'] as const) {
       模拟请求.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ choices: [{ message: { content: '正文' } }] }),
@@ -181,7 +181,7 @@ describe('chatService', () => {
 
     const 调用参数 = 模拟请求.mock.calls[0] as [string, RequestInit]
     const 主体 = JSON.parse((调用参数[1].body as string) ?? '{}')
-    expect(主体.model).toBe(深度求索模型)
+    expect(主体.model).toBe(网关模型ID)
 
     const API用户消息 = 主体.messages[1]
     expect(API用户消息.role).toBe('user')
@@ -387,12 +387,8 @@ describe('chatService', () => {
     })
   })
 
-  it('maps thinking intensity levels to official DeepSeek wire params', async () => {
-    for (const [强度, 思考中, reasoning_effort] of [
-      ['low', { type: 'enabled' }, 'low'],
-      ['max', { type: 'enabled' }, 'max'],
-      ['off', { type: 'disabled' }, undefined],
-    ] as const) {
+  it('把六档思考强度原样映射成 magpie 的 reasoning_effort', async () => {
+    for (const 强度 of 思考强度顺序) {
       模拟请求.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ choices: [{ message: { content: '{"text":"ok"}' } }] }),
@@ -403,8 +399,8 @@ describe('chatService', () => {
 
       const 调用参数 = 模拟请求.mock.calls.at(-1) as [string, RequestInit]
       const 主体 = JSON.parse((调用参数[1].body as string) ?? '{}')
-      expect(主体.thinking).toEqual(思考中)
-      expect(主体.reasoning_effort).toBe(reasoning_effort)
+      expect(主体.thinking).toBeUndefined()
+      expect(主体.reasoning_effort).toBe(强度)
     }
   })
 
@@ -752,7 +748,7 @@ describe('chatService', () => {
 describe('compactConversation（/compact 语义压缩）', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', 模拟请求)
-    useYingYongZhuangTai.setState({ AI思考强度: 'high', AI模型: 'deepseek-v4.1-flash-expires-on-0910' })
+    useYingYongZhuangTai.setState({ AI思考强度: 'high', AI模型: 网关模型ID })
   })
 
   afterEach(() => {
@@ -774,7 +770,7 @@ describe('compactConversation（/compact 语义压缩）', () => {
     expect(摘要).toBe('用户询问了技术栈')
     const 调用参数 = 模拟请求.mock.calls[0] as [string, RequestInit]
     const 主体 = JSON.parse((调用参数[1].body as string) ?? '{}')
-    expect(主体.thinking).toEqual({ type: 'disabled' })
+    expect(主体.reasoning_effort).toBe('none')
   })
 
   it('appends the focus instruction when provided（/compact [instructions]）', async () => {

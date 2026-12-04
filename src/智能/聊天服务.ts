@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import type { AI消息, AI工具元数据 } from '../状态/应用状态仓库'
 import { 检索知识块 } from './检索引擎'
 import { 提取信封正文, 有可见正文 } from './结构化输出'
-import { 深度求索最大令牌, 深度求索检索条数 } from './深度求索配置'
+import { 网关最大令牌, 网关检索条数 } from './模型网关配置'
 import { 解析模型, 聊天超时毫秒, type 思考强度, type 模型定义 } from './模型'
 import { 取本地答案, 选择组件 } from './本地引擎'
 import { useYingYongZhuangTai, type 回退原因 } from '../状态/应用状态仓库'
@@ -158,11 +158,6 @@ function 到Api消息(消息: AI消息): Record<string, unknown> {
   }
 }
 
-function 思考体OpenAI(强度: 思考强度): Record<string, unknown> {
-  if (强度 === 'off') return { thinking: { type: 'disabled' } }
-  return { thinking: { type: 'enabled' }, reasoning_effort: 强度 }
-}
-
 export function 累加流式增量(
   增量: { 思考原文?: unknown; content?: unknown },
   累加: { 思考内容: string; content: string }
@@ -213,9 +208,9 @@ async function 调用OpenAI补全(
     model: 模型.id,
     messages: [{ role: 'system', content: 系统提示词 }, ...消息表.map(到Api消息)],
     temperature: 0.6,
-    max_tokens: 深度求索最大令牌,
+    max_tokens: 网关最大令牌,
     stream: true,
-    ...思考体OpenAI(思考强度档),
+    reasoning_effort: 思考强度档,
   }
   const 用户问题 = 获取最后用户内容(消息表)
 
@@ -322,7 +317,7 @@ async function 调用聊天模型(
 
 export async function 发送聊天消息(消息表: AI消息[], 选项: 聊天选项 = {}): Promise<聊天服务结果> {
   const 用户问题 = 获取最后用户内容(消息表)
-  const 上下文分块 = 检索知识块(用户问题, 深度求索检索条数)
+  const 上下文分块 = 检索知识块(用户问题, 网关检索条数)
   const 安全上下文块 = 上下文分块.filter((块) => 块.id !== 'personal-info-contact')
   const 上下文 = 安全上下文块.map((分块, 下标) => `[${下标 + 1}] ${分块.content}`).join('\n\n')
   const 依据来源 = 取依据来源(安全上下文块)
@@ -391,7 +386,7 @@ export async function 压缩对话(消息表: AI消息[], 选项: 聊天选项 =
         temperature: 0.3,
         max_tokens: 1024,
         response_format: { type: 'json_object' },
-        thinking: { type: 'disabled' },
+        reasoning_effort: 'none',
       }),
     },
     选项.signal,

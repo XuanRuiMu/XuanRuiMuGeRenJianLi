@@ -1,4 +1,5 @@
 import type { AI消息 } from '../../状态/应用状态仓库'
+import type { 思考强度 } from '../../智能/模型'
 import { t } from '../../国际化/翻译'
 
 export interface 排队项 {
@@ -85,10 +86,12 @@ export function 工具轨迹描述(消息: AI消息): string {
 
 export const 已知指令 = ['/help', '/clear', '/new', '/resume', '/model', '/compact', '/think', '/status'] as const
 
-export const 努力符号表: Record<'off' | 'low' | 'high' | 'max', string> = {
-  off: '○',
-  low: '○',
+export const 努力符号表: Record<思考强度, string> = {
+  none: '○',
+  low: '◔',
+  medium: '◑',
   high: '●',
+  xhigh: '◕',
   max: '◉',
 }
 

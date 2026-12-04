@@ -1,6 +1,6 @@
 import { 简历知识库, type 知识块 } from './简历知识库'
 import { 共享意图表, 命中共享意图, 是否纯问候 } from './意图表'
-import { RAG检索最低分 } from './深度求索配置'
+import { RAG检索最低分 } from './模型网关配置'
 
 export interface 检索结果块 extends 知识块 {
   得分: number

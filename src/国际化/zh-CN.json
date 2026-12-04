@@ -504,7 +504,7 @@
       "sessionLineSuffix": "for this session only",
       "effortAdjust": "←/→ to adjust",
       "effortUnit": "effort",
-      "effortNames": ["Off", "Low", "High", "Max"],
+      "effortNames": ["None", "Low", "Medium", "High", "XHigh", "Max"],
       "confirmHint": "Enter to set as default · s to use this session only · Esc to cancel",
       "sessionOnlyPrefix": "Using",
       "sessionOnlySuffix": "for this session only",

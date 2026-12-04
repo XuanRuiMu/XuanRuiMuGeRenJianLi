@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { 检索知识块 } from './检索引擎'
-import { RAG检索最低分 } from './深度求索配置'
+import { RAG检索最低分 } from './模型网关配置'
 
 describe('ragEngine', () => {
   it('returns filtered chunks for a question（阈值过滤后不再恒返topK）', () => {
