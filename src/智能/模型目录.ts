@@ -18,13 +18,13 @@ export interface 模型定义 {
   上下文标签?: string
 }
 
-// 默认模型组：/model 选择器第一项；没选具体模型时一律走它。上游故障时网关会自动换成员，组本身没有单一上下文长度。
+// 默认模型组：/model 选择器第一项；没选具体模型时一律走它。组是赛跑，只用实测不会卡死的四档（xhigh/max 有成员 150 秒不响应）。
 export const 默认模型组: 模型定义 = {
   id: 'group/magpie-4',
   名称: '默认模型组',
   供应商: 'openai',
   端点: 网关端点,
-  思考档位: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+  思考档位: ['none', 'low', 'medium', 'high'],
 }
 
 // 具体模型：实测通过后逐条追加；选中后请求体直接发它的 id，是单点，上游挂了不会自动换成员。
@@ -46,11 +46,11 @@ export const 具体模型清单: 模型定义[] = [
     上下文标签: '312K',
   },
   {
-    id: 'amd/GLM-5.3-Flash',
-    名称: 'GLM-5.3 Flash（AMD）',
+    id: 'unisound/u2-flash',
+    名称: 'u2-flash（unisound）',
     供应商: 'openai',
     端点: 网关端点,
-    思考档位: ['low', 'high', 'max'],
+    思考档位: [],
     上下文标签: '百万级',
   },
   {
@@ -62,11 +62,27 @@ export const 具体模型清单: 模型定义[] = [
     上下文标签: '百万级',
   },
   {
-    id: 'unisound/u2-flash',
-    名称: 'u2-flash（unisound）',
+    id: 'amd/GLM-5.3-Flash',
+    名称: 'GLM-5.3 Flash（AMD）',
     供应商: 'openai',
     端点: 网关端点,
-    思考档位: [],
+    思考档位: ['low', 'high', 'max'],
+    上下文标签: '百万级',
+  },
+  {
+    id: 'seek/deepseek-v4.1-flash-free',
+    名称: 'DeepSeek V4.1 Flash（100M）',
+    供应商: 'openai',
+    端点: 网关端点,
+    思考档位: ['low', 'high', 'max'],
+    上下文标签: '200K',
+  },
+  {
+    id: 'kilo-key-ernie-5-5/baidu/ernie-5.5-flash-preview:free',
+    名称: 'ERNIE 5.5 Flash（Kilo）',
+    供应商: 'openai',
+    端点: 网关端点,
+    思考档位: ['none', 'low', 'medium', 'high'],
     上下文标签: '百万级',
   },
 ]

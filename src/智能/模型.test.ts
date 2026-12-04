@@ -20,6 +20,21 @@ describe('模型注册表', () => {
     expect(标识).toEqual([默认模型ID, ...具体模型清单.map((模型) => 模型.id)])
   })
 
+  it('默认组只给四档（xhigh/max 有成员 150 秒不响应）', () => {
+    expect(解析模型(默认模型ID).思考档位).toEqual(['none', 'low', 'medium', 'high'])
+  })
+
+  it('档位是每个模型各自的，不共用统一列表', () => {
+    expect(解析模型('amd/DeepSeek-V4-Flash').思考档位).toEqual(['low', 'high', 'max'])
+    expect(解析模型('kilo-key-ernie-5-5/baidu/ernie-5.5-flash-preview:free').思考档位).toEqual([
+      'none',
+      'low',
+      'medium',
+      'high',
+    ])
+    expect(解析模型('unisound/u2-flash').思考档位).toEqual([])
+  })
+
   it('具体模型各自带上下文标签与思考档位', () => {
     for (const 模型 of 具体模型清单) {
       expect(模型.上下文标签, `${模型.id} 缺上下文标签`).toBeTruthy()

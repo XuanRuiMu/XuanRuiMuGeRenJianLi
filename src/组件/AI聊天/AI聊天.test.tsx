@@ -159,8 +159,8 @@ describe('AIChat', () => {
     fireEvent.change(输入, { target: { value: '/think' } })
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
 
-    expect(设置AI思考).toHaveBeenCalledWith('xhigh')
-    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'xhigh'))).toBeInTheDocument()
+    expect(设置AI思考).toHaveBeenCalledWith('none')
+    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'none'))).toBeInTheDocument()
   })
 
   function 创建图片文件(type = 'image/png', 尺寸 = 8): File {
@@ -639,16 +639,32 @@ describe('AIChat', () => {
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
 
     fireEvent.keyDown(输入, { key: 'ArrowRight' })
-    expect(设置AI思考).toHaveBeenCalledWith('xhigh')
+    expect(设置AI思考).not.toHaveBeenCalled()
 
     fireEvent.keyDown(输入, { key: 'ArrowLeft' })
     expect(设置AI思考).toHaveBeenCalledWith('medium')
     expect(执行异步变更).not.toHaveBeenCalled()
   })
 
-  it('选择器在强度两端钳制（max 处 → 无操作）', () => {
+  it('选择器内←/→按高亮模型的档位步进（具体模型有 max）', () => {
     模拟应用仓库.mockImplementation((选择器: (状态: unknown) => unknown) =>
-      选择器(创建模拟状态({ 聊天打开: true, AI思考强度: 'max' }))
+      选择器(创建模拟状态({ 聊天打开: true, AI思考强度: 'high' }))
+    )
+
+    render(<AILiaoTian />)
+    const 输入 = screen.getByRole('textbox', { name: t('ai.title') }) as HTMLTextAreaElement
+    fireEvent.change(输入, { target: { value: '/model' } })
+    fireEvent.submit(输入.closest('form') as HTMLFormElement)
+
+    fireEvent.keyDown(输入, { key: 'ArrowDown' })
+    fireEvent.keyDown(输入, { key: 'ArrowRight' })
+    expect(设置AI思考).toHaveBeenCalledWith('max')
+    expect(执行异步变更).not.toHaveBeenCalled()
+  })
+
+  it('选择器在组顶档 high 处右移无操作', () => {
+    模拟应用仓库.mockImplementation((选择器: (状态: unknown) => unknown) =>
+      选择器(创建模拟状态({ 聊天打开: true, AI思考强度: 'high' }))
     )
 
     render(<AILiaoTian />)
@@ -806,14 +822,14 @@ describe('AIChat', () => {
     const 输入 = screen.getByRole('textbox', { name: t('ai.title') })
     fireEvent.change(输入, { target: { value: '/think' } })
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
-    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'xhigh'))).toBeInTheDocument()
+    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'none'))).toBeInTheDocument()
 
     模拟运行时.isPending = true
     通知模拟状态()
     fireEvent.change(输入, { target: { value: '排队第二条' } })
     fireEvent.submit(输入.closest('form') as HTMLFormElement)
 
-    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'xhigh'))).toBeInTheDocument()
+    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'none'))).toBeInTheDocument()
     expect(screen.getByText(/排队第二条/)).toBeInTheDocument()
     expect(screen.getByText(t('ai.queue.hint'))).toBeInTheDocument()
   })
@@ -1187,8 +1203,8 @@ describe('AIChat', () => {
 
     render(<AILiaoTian />)
     fireEvent.keyDown(window, { key: 't', altKey: true })
-    expect(设置AI思考).toHaveBeenCalledWith('xhigh')
-    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'xhigh'))).toBeInTheDocument()
+    expect(设置AI思考).toHaveBeenCalledWith('none')
+    expect(screen.getByText(t('ai.thinkLevel').replace('{level}', 'none'))).toBeInTheDocument()
   })
 
   it('Alt+P 轮换模型并输出切换行', () => {
