@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
-import ts from 'typescript'
+import { 遍历, 解析源文件, 建行号表, 含汉字, type 语法节点 } from './测试/语法树'
 
 const 守卫文件 = [
   'src/功能/丝绸测试/SiChouCeShiYe.tsx',
@@ -9,7 +9,6 @@ const 守卫文件 = [
   'src/组件/星空背景/星空星系场景.ts',
 ]
 
-const 含汉字 = (文本: string) => /[\u3400-\u9fff]/.test(文本)
 const 预设白名单 = /^(经典白丝|暗夜蓝丝|暖金丝绸|玫瑰粉丝|翡翠绿丝|极简灰丝)$/
 const 字段名白名单 = new Set([
   '速度',
@@ -36,54 +35,63 @@ const 字段名白名单 = new Set([
   '遮罩不透明度',
 ])
 
-function 是模块路径(节点: ts.Node): boolean {
-  let 当前: ts.Node | undefined = 节点
-  while (当前) {
-    if (ts.isImportDeclaration(当前) || ts.isExportDeclaration(当前) || ts.isImportTypeNode(当前)) return true
-    if (ts.isCallExpression(当前) && ts.isIdentifier(当前.expression) && 当前.expression.text === 'require') return true
-    当前 = 当前.parent
+function 取标识符名(节点: unknown): string | undefined {
+  if (typeof 节点 !== 'object' || 节点 === null) return undefined
+  const 候选 = 节点 as { type?: unknown; name?: unknown }
+  return 候选.type === 'Identifier' && typeof 候选.name === 'string' ? 候选.name : undefined
+}
+
+function 是模块路径(节点: 语法节点, 祖先: 语法节点[]): boolean {
+  for (const 当前 of 祖先) {
+    if (当前.type === 'ImportDeclaration' || 当前.type === 'TSImportType') return true
+    if (当前.type === 'ExportAllDeclaration') return true
+    if (当前.type === 'ExportNamedDeclaration' && 当前.source === 节点) return true
+    if (当前.type === 'CallExpression' && 取标识符名(当前.callee) === 'require') return true
   }
   return false
 }
 
-function 是内部错误或日志(节点: ts.Node): boolean {
-  let 当前: ts.Node | undefined = 节点
-  while (当前) {
-    if (ts.isThrowStatement(当前)) return true
-    if (ts.isNewExpression(当前) && ts.isIdentifier(当前.expression)) {
-      if (当前.expression.text === 'Error' || 当前.expression.text === 'DOMException') return true
+function 是内部错误或日志(节点: 语法节点, 祖先: 语法节点[]): boolean {
+  for (const 当前 of 祖先) {
+    if (当前.type === 'ThrowStatement') return true
+    if (当前.type === 'NewExpression') {
+      const 构造名 = 取标识符名(当前.callee)
+      if (构造名 === 'Error' || 构造名 === 'DOMException') return true
     }
-    if (ts.isCallExpression(当前)) {
-      const 表达式 = 当前.expression
-      if (ts.isIdentifier(表达式) && (表达式.text === 'Error' || 表达式.text === 'DOMException')) return true
-      if (ts.isPropertyAccessExpression(表达式)) {
-        const 对象名 = 表达式.expression.getText()
+    if (当前.type === 'CallExpression') {
+      const 调用名 = 取标识符名(当前.callee)
+      if (调用名 === 'Error' || 调用名 === 'DOMException') return true
+      const 表达式 = 当前.callee as { type?: unknown; object?: unknown; property?: { name?: unknown } } | undefined
+      if (表达式?.type === 'MemberExpression') {
+        const 对象名 = 取标识符名(表达式.object)
         if (对象名 === 'console' || 对象名 === '日志器实例') return true
-        if (表达式.name.text === 'add' && 当前.arguments[1] === 节点) return true
+        const 实参 = 当前.arguments as unknown[] | undefined
+        if (表达式.property?.name === 'add' && 实参?.[1] === 节点) return true
       }
     }
-    当前 = 当前.parent
   }
   return false
+}
+
+function 取可检查文本(节点: 语法节点): string | undefined {
+  if (节点.type === 'Literal' && typeof 节点.value === 'string') return 节点.value
+  if (节点.type !== 'TemplateLiteral') return undefined
+  const 片段 = 节点.quasis as { value?: { cooked?: string | null } }[] | undefined
+  const 插值 = 节点.expressions as unknown[] | undefined
+  if (!片段 || 片段.length !== 1 || (插值?.length ?? 0) > 0) return undefined
+  return 片段[0].value?.cooked ?? ''
 }
 
 function 提取违例(源码: string, 文件: string): string[] {
-  const 源 = ts.createSourceFile(文件, 源码, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const 行号 = 建行号表(源码)
   const 违例: string[] = []
-  const 走 = (节点: ts.Node) => {
-    const 是可检查文本 = ts.isStringLiteral(节点) || ts.isNoSubstitutionTemplateLiteral(节点)
-    if (是可检查文本) {
-      const 文本 = 节点.text
-      if (含汉字(文本) && !是模块路径(节点) && !是内部错误或日志(节点)) {
-        if (!(文件.endsWith('SiChouCeShiYe.tsx') && (预设白名单.test(文本) || 字段名白名单.has(文本)))) {
-          const 位置 = 源.getLineAndCharacterOfPosition(节点.getStart())
-          违例.push(`${位置.line + 1}: ${文本.slice(0, 70)}`)
-        }
-      }
-    }
-    ts.forEachChild(节点, 走)
-  }
-  走(源)
+  遍历(解析源文件(文件, 源码), (节点, 祖先) => {
+    const 文本 = 取可检查文本(节点)
+    if (文本 === undefined || !含汉字(文本)) return
+    if (是模块路径(节点, 祖先) || 是内部错误或日志(节点, 祖先)) return
+    if (文件.endsWith('SiChouCeShiYe.tsx') && (预设白名单.test(文本) || 字段名白名单.has(文本))) return
+    违例.push(`${行号(节点.start)}: ${文本.slice(0, 70)}`)
+  })
   return 违例
 }
 
@@ -94,6 +102,16 @@ describe('翻译文件优先：界面模块不得硬编码中文文案', () => {
       expect(提取违例(源码, 文件), '面向玩家的文字必须走翻译文件（zh-CN.json），禁止硬编码').toEqual([])
     })
   }
+
+  it('检测器自检：硬编码文案必须抓到，模块路径与日志不得误报', () => {
+    const 样例 = [
+      "import 图 from './中文图示.svg'",
+      'throw new Error(`中文错误`)',
+      "console.log('中文日志')",
+      "const 标题 = '中文标题'",
+    ].join('\n')
+    expect(提取违例(样例, 'src/样例.tsx')).toEqual(['4: 中文标题'])
+  })
 
   it('丝绸测试页预设 id 均能在翻译文件解析（id 即 skillTest.presets 键名）', async () => {
     const { t } = await import('./国际化/翻译')
