@@ -1,9 +1,23 @@
+import { ArrowUpRight } from 'lucide-react'
 import { 个人信息 } from '../../数据/个人信息'
-import { t } from '../../国际化/翻译'
+import { GTA6联机版网址, 恋爱吧网址, 本站网址 } from '../../数据/项目'
+import { t, type 翻译键 } from '../../国际化/翻译'
 import { 资源路径 } from '../../库/资源路径'
 import { JiaSeLunBo } from './JiaSeLunBo'
 import { JiShuZhan } from './JiShuZhan'
 import { XiaZaiCaiDan } from './XiaZaiCaiDan'
+
+interface 上线项目入口 {
+  名称键: 翻译键
+  描述键: 翻译键
+  网址: string
+}
+
+const 上线项目表: 上线项目入口[] = [
+  { 名称键: 'hero.liveResume', 描述键: 'hero.liveResumeDesc', 网址: 本站网址 },
+  { 名称键: 'hero.liveLove', 描述键: 'hero.liveLoveDesc', 网址: 恋爱吧网址 },
+  { 名称键: 'hero.liveGta6', 描述键: 'hero.liveGta6Desc', 网址: GTA6联机版网址 },
+]
 
 export function ShouPingBanKuai() {
   return (
@@ -14,7 +28,6 @@ export function ShouPingBanKuai() {
     >
       <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-12 py-16 md:grid-cols-2 md:py-24">
         <div className="flex flex-col justify-center">
-          {}
           <h1 className="mb-4">
             <img
               src={资源路径('/images/签字-alpha.webp')}
@@ -27,6 +40,33 @@ export function ShouPingBanKuai() {
           <div className="flex flex-wrap gap-3">
             <XiaZaiCaiDan />
           </div>
+          <nav aria-label={t('hero.liveAria')} className="mt-7" data-testid="hero-live-projects">
+            <p className="mb-2 font-mono text-[11px] tracking-[0.16em] text-text-secondary text-shadow-readable">
+              {t('hero.liveTitle')}
+            </p>
+            <ul className="flex flex-wrap gap-2">
+              {上线项目表.map((项目) => (
+                <li key={项目.名称键} className="min-w-0">
+                  <a
+                    href={项目.网址}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-2 rounded-xl border border-border/70 bg-surface/60 px-3 py-2 no-underline backdrop-blur-sm transition-colors hover:border-primary/50 hover:bg-surface-elevated/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                  >
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate text-sm font-medium text-text-primary">{t(项目.名称键)}</span>
+                      <span className="truncate text-[11px] text-text-secondary">{t(项目.描述键)}</span>
+                    </span>
+                    <ArrowUpRight
+                      size={14}
+                      aria-hidden="true"
+                      className="shrink-0 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
         <div className="flex flex-col justify-center">

@@ -255,21 +255,10 @@ describe('FP-06探索板块重构：8视频与开源仓库可达', () => {
 
   const 仓库映射: Array<{ id: string; 标题键: Parameters<typeof t>[0]; href: string; 仓库名?: string }> = [
     {
-      id: 'resumeTheater',
-      标题键: 'showcase.cards.resumeTheater.title',
-      href: 'https://github.com/XuanRuiMu/XuanRuiMuGeRenJianLi',
-    },
-    {
       id: 'repoLoop',
       标题键: 'showcase.cards.repoLoop.title',
       href: 'https://github.com/XuanRuiMu/loop-engineering',
       仓库名: 'loop-engineering',
-    },
-    {
-      id: 'repoLove',
-      标题键: 'showcase.cards.repoLove.title',
-      href: 'https://github.com/XuanRuiMu/HeWoLianAiBa',
-      仓库名: 'HeWoLianAiBa',
     },
     {
       id: 'repoData',
@@ -277,6 +266,12 @@ describe('FP-06探索板块重构：8视频与开源仓库可达', () => {
       href: 'https://github.com/XuanRuiMu/LianAiBaGuanLiZhongXin',
       仓库名: 'LianAiBaGuanLiZhongXin',
     },
+  ]
+
+  const 站点映射: Array<{ id: string; 标题键: Parameters<typeof t>[0]; href: string }> = [
+    { id: 'resumeTheater', 标题键: 'showcase.cards.resumeTheater.title', href: 'https://gerenjianli.xuanruimu.top/' },
+    { id: 'repoLove', 标题键: 'showcase.cards.repoLove.title', href: 'https://hewolianaiba.xuanruimu.top/login' },
+    { id: 'gta6', 标题键: 'showcase.cards.gta6.title', href: 'https://gta6.xuanruimu.top/' },
   ]
 
   it('8个B站视频一一对应可跳转且外链新开', () => {
@@ -319,6 +314,25 @@ describe('FP-06探索板块重构：8视频与开源仓库可达', () => {
     }
   })
 
+  it('三个上线站点卡片指向对应站点且外链新开', () => {
+    render(<ZhanShiBanKuai />)
+    for (const 站点 of 站点映射) {
+      const 链接表 = screen
+        .getAllByRole('link')
+        .filter(
+          (链接) => t(站点.标题键).includes(链接.textContent ?? '') || (链接.textContent ?? '').includes(t(站点.标题键))
+        )
+      expect(链接表.length).toBeGreaterThanOrEqual(1)
+      for (const 链接 of 链接表) {
+        expect(链接).toHaveAttribute('href', 站点.href)
+        expect(链接).toHaveAttribute('target', '_blank')
+        const rel = 链接.getAttribute('rel') ?? ''
+        expect(rel).toContain('noopener')
+        expect(rel).toContain('noreferrer')
+      }
+    }
+  })
+
   it('展示区所有外链统一新开并带安全rel', () => {
     render(<ZhanShiBanKuai />)
     const 链接表 = screen.getAllByRole('link')
@@ -338,23 +352,23 @@ describe('FP-06探索板块重构：8视频与开源仓库可达', () => {
     }
   })
 
-  it('FP-04：opensource行末羊来卡标题描述链接配图数据驱动', () => {
+  it('FP-04：opensource行末GTA6联机版卡标题描述链接配图数据驱动', () => {
     const media行 = 展示行表.find((行) => 行.锚点编号 === 'media')
     expect(media行).toBeDefined()
-    expect(media行?.卡片表.map((卡片) => 卡片.id)).not.toContain('yanglai')
+    expect(media行?.卡片表.map((卡片) => 卡片.id)).not.toContain('gta6')
     expect(media行?.卡片表).toHaveLength(4)
     const opensource行 = 展示行表.find((行) => 行.锚点编号 === 'opensource')
     expect(opensource行).toBeDefined()
     expect(opensource行?.卡片表).toHaveLength(4)
-    const 羊来卡 = opensource行?.卡片表.at(-1)
-    expect(羊来卡?.id).toBe('yanglai')
-    expect(羊来卡?.标题键).toBe('showcase.cards.yanglai.title')
-    expect(羊来卡?.描述键).toBe('showcase.cards.yanglai.desc')
-    expect(羊来卡?.href).toBe('https://xuanruimu.github.io/YangLai/')
-    expect(羊来卡?.图片).toBe('/showcase/羊来.webp')
-    expect(t('showcase.cards.yanglai.title')).toBe('羊来')
-    expect(t('showcase.cards.yanglai.desc')).toBe('2026年动画电影《羊来》宣传直播间 · 3D互动整蛊舞台')
-    expect(fs.existsSync(path.resolve('public/showcase/羊来.webp'))).toBe(true)
+    const GTA6卡 = opensource行?.卡片表.at(-1)
+    expect(GTA6卡?.id).toBe('gta6')
+    expect(GTA6卡?.标题键).toBe('showcase.cards.gta6.title')
+    expect(GTA6卡?.描述键).toBe('showcase.cards.gta6.desc')
+    expect(GTA6卡?.href).toBe('https://gta6.xuanruimu.top/')
+    expect(GTA6卡?.图片).toBe('/showcase/GTA6联机版.webp')
+    expect(t('showcase.cards.gta6.title')).toBe('GTA6联机版')
+    expect(t('showcase.cards.gta6.desc')).toBe('浏览器里的GTA6风格开放世界 · 103条原生任务与服务端权威联机')
+    expect(fs.existsSync(path.resolve('public/showcase/GTA6联机版.webp'))).toBe(true)
     expect(fs.existsSync(path.resolve('public/showcase', `${String.fromCharCode(0x8702, 0x6765)}.webp`))).toBe(false)
   })
 
@@ -363,18 +377,18 @@ describe('FP-06探索板块重构：8视频与开源仓库可达', () => {
     expect(全部卡id.length).toBeGreaterThan(0)
     const 缺映射 = 全部卡id.filter((id) => !(id in 卡片图标表))
     expect(缺映射).toEqual([])
-    expect(全部卡id).toContain('yanglai')
-    expect(卡片图标表.yanglai).toBeDefined()
-    expect(卡片图标表.yanglai).not.toBe(卡片图标表.toolbox)
+    expect(全部卡id).toContain('gta6')
+    expect(卡片图标表.gta6).toBeDefined()
+    expect(卡片图标表.gta6).not.toBe(卡片图标表.toolbox)
   })
 
-  it('FP-04：羊来卡外链新开并带安全rel', () => {
+  it('FP-04：GTA6联机版卡外链新开并带安全rel', () => {
     render(<ZhanShiBanKuai />)
-    const 已转义标题 = t('showcase.cards.yanglai.title').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const 已转义标题 = t('showcase.cards.gta6.title').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     const 链接表 = screen.getAllByRole('link', { name: new RegExp(已转义标题) })
     expect(链接表.length).toBeGreaterThanOrEqual(1)
     for (const 链接 of 链接表) {
-      expect(链接).toHaveAttribute('href', 'https://xuanruimu.github.io/YangLai/')
+      expect(链接).toHaveAttribute('href', 'https://gta6.xuanruimu.top/')
       expect(链接).toHaveAttribute('target', '_blank')
       const rel = 链接.getAttribute('rel') ?? ''
       expect(rel).toContain('noopener')

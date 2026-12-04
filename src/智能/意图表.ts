@@ -87,10 +87,10 @@ export const 共享意图表: 共享意图定义[] = [
     加权来源: ['projects.ts', 'experience.ts'],
   },
   {
-    id: 'projects-羊来',
-    关键词: ['羊来', 'yanglai', '整蛊', '直播间', '点赞连击', '拖拽道具', '弹幕刷屏', '战报海报'],
-    兜底触发词: ['羊来', 'yanglai'],
-    项目卡片映射: { yangLai: ['羊来', 'yanglai'] },
+    id: 'projects-GTA6',
+    关键词: ['gta6', 'gta', '联机版', '开放世界', '罪恶都市', '载具'],
+    兜底触发词: ['gta6', 'gta6联机版', '联机版', '开放世界', '罪恶都市'],
+    项目卡片映射: { gta6: ['gta6', 'gta6联机版', '联机版', '开放世界', '罪恶都市'] },
     加权分类: ['projects', 'experience'],
     加权来源: ['projects.ts', 'experience.ts'],
   },
@@ -191,7 +191,7 @@ export function 命中兜底意图(意图ID: string, 输入: string): boolean {
   return 触发词命中(定义.兜底触发词, 输入)
 }
 
-const 项目卡片检测顺序: 项目卡片标识[] = ['xrm', 'lovewithme', 'yangLai', 'aiConsole']
+const 项目卡片检测顺序: 项目卡片标识[] = ['xrm', 'lovewithme', 'gta6', 'aiConsole']
 
 export function 检测项目卡片(输入: string): 项目卡片标识 | undefined {
   const 触发词池 = new Map<项目卡片标识, string[]>()

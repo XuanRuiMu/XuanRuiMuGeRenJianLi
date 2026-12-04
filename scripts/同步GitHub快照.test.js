@@ -49,8 +49,8 @@ describe('已生成的快照文件', () => {
     expect(fs.existsSync(快照文件)).toBe(true)
     const 文本 = fs.readFileSync(快照文件, 'utf-8')
 
-    const 全名数 = (文本.match(/["']?全名["']?:\s*'/g) ?? []).length
-    const 地址数 = (文本.match(/["']?地址["']?:\s*'/g) ?? []).length
+    const 全名数 = (文本.match(/["']?全名["']?\s*:\s*["']/g) ?? []).length
+    const 地址数 = (文本.match(/["']?地址["']?\s*:\s*["']/g) ?? []).length
     expect(全名数).toBeGreaterThan(0)
     expect(地址数).toBe(全名数)
   })

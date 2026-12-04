@@ -25,7 +25,7 @@ describe('FP-02 关于我结构化行', () => {
     const 片段 = 解析片段(行表.l2.text)
     expect(片段.map((段) => 段.语气)).toEqual(['plain', 'tech', 'plain'])
     expect(片段.map((段) => 段.text).join('')).toBe(行表.l2.text.replace(/\{\{(tech|dim|accent)\|([^}]*)\}\}/g, '$2'))
-    expect(片段[1].text).toBe('AutoGLM、Mimo-V2.5/2.6、Qwen2609')
+    expect(片段[1].text).toBe('AutoGLM、Qwen2609、Minimax-M4')
   })
 
   it('第 4 行 dim/accent 片段按语义着色', () => {

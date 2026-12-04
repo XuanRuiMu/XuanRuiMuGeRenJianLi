@@ -37,14 +37,12 @@ describe('ResizableNav（12-next-spline-3d 顶部菜单栏移植）', () => {
     expect(screen.queryByText(t('command.open'))).not.toBeInTheDocument()
   })
 
-  it('places the effects panel trigger next to the logo on the left', () => {
+  it('首屏导航不再挂特效面板触发器，参数面板让位给首屏内容', () => {
     render(<KeDiaoDaoHang />)
 
-    const 控制面板根元素 = document.getElementById('starry-gui-root')
-    expect(控制面板根元素).not.toBeNull()
-    const 标志 = screen.getByRole('button', { name: t('nav.hero') })
-
-    expect(控制面板根元素!.previousElementSibling).toBe(标志)
+    expect(document.getElementById('starry-gui-root')).toBeNull()
+    expect(document.getElementById('starry-gui-trigger')).toBeNull()
+    expect(screen.getByRole('button', { name: t('nav.hero') })).toBeInTheDocument()
   })
 
   it('navigates to the target section when a pill is clicked', () => {

@@ -27,8 +27,8 @@ export default function YingYongRuKou() {
     <BuJu>
       <ShouPingBanKuai />
       <Suspense fallback={<FenQuZhanWei />}>
-        <GuanYuWoBanKuai />
         <XiangMuBanKuai />
+        <GuanYuWoBanKuai />
         <JiNengBanKuai />
         <JingLiBanKuai />
         <TuiJianYuBanKuai />

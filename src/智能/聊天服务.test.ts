@@ -253,19 +253,19 @@ describe('chatService', () => {
     }
   })
 
-  it('LLM链路羊来问答同样可配追问信号（组件由意图表挂载不断链）', async () => {
+  it('LLM链路GTA6联机版问答同样可配追问信号（组件由意图表挂载不断链）', async () => {
     const { 生成追问建议 } = await import('./追问建议')
     模拟请求.mockResolvedValueOnce({
       ok: true,
       json: async () => ({
-        choices: [{ message: { content: '羊来介绍' } }],
+        choices: [{ message: { content: 'GTA6联机版介绍' } }],
       }),
     })
 
-    const 结果 = await 发送聊天消息([{ role: 'user', content: '羊来是做什么的' }])
+    const 结果 = await 发送聊天消息([{ role: 'user', content: 'GTA6联机版是做什么的' }])
 
-    expect(结果.message.组件).toEqual({ type: 'ProjectCard', 项目编号: 'yangLai' })
-    expect(生成追问建议('羊来是做什么的', 结果.message)).toHaveLength(3)
+    expect(结果.message.组件).toEqual({ type: 'ProjectCard', 项目编号: 'gta6' })
+    expect(生成追问建议('GTA6联机版是做什么的', 结果.message)).toHaveLength(3)
   })
 
   it('falls back to text when DeepSeek returns plain text', async () => {

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://xuanruimu.resume/sitemap.xml
+Sitemap: https://gerenjianli.xuanruimu.top/sitemap.xml

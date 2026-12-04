@@ -39,7 +39,7 @@ export const 卡片图标表: Record<string, LucideIcon> = {
   gameWorld: Gamepad2,
   courses: MonitorPlay,
   escape: Music,
-  yanglai: Gamepad2,
+  gta6: Gamepad2,
   repoLoop: FolderGit2,
   repoLove: GitBranch,
   repoData: Database,

@@ -107,7 +107,7 @@ export const 技术卡表: 技术卡[] = [
     name: 'Three.js',
     图标: 资源路径('/logos/threejs.svg'),
     url: 'https://threejs.org',
-    项目: ['本站', 'yangLai', 'lovewithme'],
+    项目: ['本站', 'gta6', 'lovewithme'],
   },
   {
     name: 'Tailwind CSS',
@@ -125,6 +125,6 @@ export const 技术卡表: 技术卡[] = [
     name: 'Vite',
     图标: 资源路径('/logos/vite.svg'),
     url: 'https://vite.dev',
-    项目: ['本站', 'yangLai', 'lovewithme', '恋爱吧管理中心'],
+    项目: ['本站', 'gta6', 'lovewithme', '恋爱吧管理中心'],
   },
 ]

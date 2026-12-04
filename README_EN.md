@@ -38,7 +38,7 @@ A **content-first, tech-showcase** online résumé website that turns a job rés
 | 💼 Experience | career timeline                                                                 |
 | ✉️ Contact    | contact info & QR codes                                                         |
 
-**Showcase corridor** (partial): [loop-engineering](https://github.com/XuanRuiMu/loop-engineering), [HeWoLianAiBa](https://github.com/XuanRuiMu/HeWoLianAiBa), [恋爱吧管理中心](https://github.com/XuanRuiMu/LianAiBaGuanLiZhongXin), the [YangLai livestream](https://xuanruimu.github.io/YangLai/), Bilibili course series (Python, Computer Networks, MySQL, Assembly, Computer Organization, Marxist Principles, Thesis Writing Guide), original crosstalk, the 暮澜纪元 novel & UI design, jazz works, etc.
+**Showcase corridor** (partial): [loop-engineering](https://github.com/XuanRuiMu/loop-engineering), [HeWoLianAiBa](https://github.com/XuanRuiMu/HeWoLianAiBa), [恋爱吧管理中心](https://github.com/XuanRuiMu/LianAiBaGuanLiZhongXin), the [GTA6 multiplayer open world](https://gta6.xuanruimu.top/), Bilibili course series (Python, Computer Networks, MySQL, Assembly, Computer Organization, Marxist Principles, Thesis Writing Guide), original crosstalk, the 暮澜纪元 novel & UI design, jazz works, etc.
 
 ---
 
@@ -112,7 +112,7 @@ XuanRuiMuGeRenJianLi/
 
 Showcase images are named **exactly after the card's project name** — the literal value of `showcase.cards.<id>.title` in `src/i18n/zh-CN.json`, spaces, the middle dot `·`, book-title marks 《》 and full-width parentheses （） included. Image paths are derived from that project name, so no path is hardcoded in code. Swapping an image takes three steps:
 
-1. **Rename the new file to the project name** (e.g. `羊来.png`) and drop it into `public/showcase/`;
+1. **Rename the new file to the project name** (e.g. `GTA6联机版.png`) and drop it into `public/showcase/`;
 2. Refresh the page.
 
 Going live requires a fresh build and redeploy. Spaces inside a project name are only percent-encoded as `%20` in the URL — the file on disk keeps the real space. Add or remove cards in `src/数据/展示.ts`; every file under `public/showcase/` must be referenced by exactly one card — a missing image, an orphan image, or a project name containing characters illegal in file names is rejected by `src/数据/展示.test.ts`.

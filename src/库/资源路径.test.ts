@@ -12,6 +12,6 @@ describe('资源路径', () => {
   })
 
   it('无前导斜杠时同样拼接站点基础路径', () => {
-    expect(资源路径('showcase/羊来.webp')).toBe('/showcase/羊来.webp')
+    expect(资源路径('showcase/GTA6联机版.webp')).toBe('/showcase/GTA6联机版.webp')
   })
 })

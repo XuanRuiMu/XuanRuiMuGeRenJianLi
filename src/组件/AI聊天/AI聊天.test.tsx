@@ -1784,17 +1784,17 @@ describe('AIChat', () => {
     }
   })
 
-  it('LLM组件信号同样驱动继续选项（羊来ProjectCard场景）', () => {
+  it('LLM组件信号同样驱动继续选项（GTA6联机版ProjectCard场景）', () => {
     模拟应用仓库.mockImplementation((选择器: (状态: unknown) => unknown) =>
       选择器(
         创建模拟状态({
           聊天打开: true,
           AI消息表: [
-            { role: 'user', content: '羊来是做什么的' },
+            { role: 'user', content: 'GTA6联机版是做什么的' },
             {
               role: 'assistant',
-              content: '羊来介绍',
-              组件: { type: 'ProjectCard', 项目编号: 'yangLai' },
+              content: 'GTA6联机版介绍',
+              组件: { type: 'ProjectCard', 项目编号: 'gta6' },
             },
           ],
         })
@@ -1804,7 +1804,7 @@ describe('AIChat', () => {
     render(<AILiaoTian />)
     const 建议区 = screen.getByTestId('follow-up-suggestions')
     expect(建议区).toBeInTheDocument()
-    for (const 建议 of 翻译数组('ai.followUps.projectsYangLai')) {
+    for (const 建议 of 翻译数组('ai.followUps.projectsGta6')) {
       expect(screen.getByText(建议)).toBeInTheDocument()
     }
   })

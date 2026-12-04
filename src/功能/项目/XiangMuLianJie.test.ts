@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { 项目表, 恋爱吧GitHub地址, 羊来官网地址, 暮澜链接 } from '../../数据/项目'
+import { 项目表, 恋爱吧网址, GTA6联机版网址, 本站网址, 暮澜链接 } from '../../数据/项目'
 import { 经历表, 教育者B站地址, 公会视频地址, 暮澜链接 as 经历暮澜链接 } from '../../数据/经历'
 import { 暮澜链接 as 展示暮澜链接, 展示行表 } from '../../数据/展示'
 import { 个人信息 } from '../../数据/个人信息'
@@ -23,17 +23,26 @@ describe('项目链接完整性', () => {
     expect(暮澜?.链接表[0].url).toBe('https://github.com/XuanRuiMu/XRMChaJian')
   })
 
-  it('羊来项目链接精确等于用户指定地址且显示网页链接', () => {
-    expect(羊来官网地址).toBe('https://xuanruimu.github.io/YangLai/')
-    const 羊来 = 项目表.find((项目) => 项目.id === 'yangLai')
-    expect(羊来).toBeDefined()
-    expect(羊来?.链接表[0].url).toBe('https://xuanruimu.github.io/YangLai/')
-    expect(羊来?.链接表[0].标签键).toBe('projects.link.web')
+  it('GTA6联机版项目链接精确等于用户指定地址且显示网页链接', () => {
+    expect(GTA6联机版网址).toBe('https://gta6.xuanruimu.top/')
+    const GTA6 = 项目表.find((项目) => 项目.id === 'gta6')
+    expect(GTA6).toBeDefined()
+    expect(GTA6?.链接表[0].url).toBe('https://gta6.xuanruimu.top/')
+    expect(GTA6?.链接表[0].标签键).toBe('projects.link.web')
   })
 
-  it('恋爱吧项目链接常量全库唯一源', () => {
+  it('恋爱吧项目链接常量全库唯一源且指向用户指定登录页', () => {
+    expect(恋爱吧网址).toBe('https://hewolianaiba.xuanruimu.top/login')
     const 恋爱吧项目 = 项目表.find((项目) => 项目.id === 'lovewithme')
-    expect(恋爱吧项目?.链接表[0].url).toBe(恋爱吧GitHub地址)
+    expect(恋爱吧项目?.链接表[0].url).toBe(恋爱吧网址)
+  })
+
+  it('三个站点卡片按站点名映射到用户指定地址', () => {
+    expect(本站网址).toBe('https://gerenjianli.xuanruimu.top/')
+    const 所有卡片 = 展示行表.flatMap((行) => 行.卡片表)
+    expect(所有卡片.find((卡片) => 卡片.id === 'resumeTheater')?.href).toBe(本站网址)
+    expect(所有卡片.find((卡片) => 卡片.id === 'repoLove')?.href).toBe(恋爱吧网址)
+    expect(所有卡片.find((卡片) => 卡片.id === 'gta6')?.href).toBe(GTA6联机版网址)
   })
 
   it('FP-05：经历外链地址与用户指定一致', () => {

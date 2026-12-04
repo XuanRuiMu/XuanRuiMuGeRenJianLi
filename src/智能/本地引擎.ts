@@ -21,7 +21,7 @@ export const 规则表: 本地规则[] = [
   { 意图ID: 'contact', key: 'contact', 组件: { type: 'ContactLinks' } },
   {
     意图ID: 项目通用规则ID,
-    聚合意图ID: ['projects-xrm', 'projects-爱与循环', 'projects-羊来'],
+    聚合意图ID: ['projects-xrm', 'projects-爱与循环', 'projects-GTA6'],
     key: 'projects',
     组件: { type: 'ProjectCard', 项目编号: 'xrm' },
   },

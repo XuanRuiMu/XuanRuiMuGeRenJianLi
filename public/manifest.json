@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "玄锐暮 · AI 简历",
+  "name": "玄锐暮在线简历",
   "short_name": "玄锐暮简历",
-  "description": "玄锐暮 · AI应用工程师/AI Agent开发；低代码·RPA实施；软件实施。AI-Native Developer Résumé Hub。",
+  "description": "玄锐暮在线简历 · AI应用工程师/AI Agent开发；低代码·RPA实施；软件实施。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

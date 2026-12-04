@@ -1,6 +1,6 @@
 export type 项目卡片组件 = {
   type: 'ProjectCard'
-  项目编号: 'xrm' | 'lovewithme' | 'aiConsole' | 'yangLai'
+  项目编号: 'xrm' | 'lovewithme' | 'aiConsole' | 'gta6'
 }
 export type 时间线组件 = { type: 'Timeline'; scope?: 'experience' | 'media' | 'education' }
 export type 联系方式组件 = { type: 'ContactLinks' }

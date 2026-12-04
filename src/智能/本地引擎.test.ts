@@ -45,9 +45,9 @@ describe('localEngine', () => {
     expect(结果.组件).toEqual({ type: 'ProjectCard', 项目编号: 'lovewithme' })
   })
 
-  it('羊来问法落到羊来项目卡片', () => {
-    const 结果 = 取本地答案('羊来是做什么的')
-    expect(结果.组件).toEqual({ type: 'ProjectCard', 项目编号: 'yangLai' })
+  it('GTA6联机版问法落到GTA6联机版项目卡片', () => {
+    const 结果 = 取本地答案('GTA6联机版是做什么的')
+    expect(结果.组件).toEqual({ type: 'ProjectCard', 项目编号: 'gta6' })
   })
 
   it('detects aiConsole project from input', () => {
@@ -160,7 +160,7 @@ describe('本地兜底答非所问根因（FP-04b）：只认话题独占的问�
     { 问句: '邮箱是什么', key: 'contact', 组件: { type: 'ContactLinks' } },
     { 问句: '介绍一下暮澜纪元', key: 'projects', 组件: { type: 'ProjectCard', 项目编号: 'xrm' } },
     { 问句: '和我恋爱吧是做什么的', key: 'projects', 组件: { type: 'ProjectCard', 项目编号: 'lovewithme' } },
-    { 问句: '羊来是做什么的', key: 'projects', 组件: { type: 'ProjectCard', 项目编号: 'yangLai' } },
+    { 问句: 'GTA6联机版是做什么的', key: 'projects', 组件: { type: 'ProjectCard', 项目编号: 'gta6' } },
     { 问句: '循环工程是什么', key: 'projects', 组件: { type: 'ProjectCard', 项目编号: 'aiConsole' } },
   ]
 
@@ -226,7 +226,7 @@ describe('选择组件：在线与本地兜底共用的唯一组件判定（单�
       '你是谁',
       '介绍一下暮澜纪元',
       '介绍一下和我恋爱吧',
-      '羊来是做什么的',
+      'GTA6联机版是做什么的',
       '介绍一下循环工程skill',
       '介绍项目',
       '你做过哪些项目',

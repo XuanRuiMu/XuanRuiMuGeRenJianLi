@@ -245,9 +245,10 @@ async function 解析可光栅化地址(src: string): Promise<string> {
   }
 }
 
-async function 实际载入图标(定义: 点阵图标定义): Promise<已载图标> {
+async function 实际载入图标(定义: 点阵图标定义, 重试标记 = ''): Promise<已载图标> {
   const 图片元素 = new Image()
-  const 地址 = await 解析可光栅化地址(定义.src)
+  const 请求地址 = 重试标记 ? `${定义.src}${定义.src.includes('?') ? '&' : '?'}${重试标记}` : 定义.src
+  const 地址 = await 解析可光栅化地址(请求地址)
   try {
     await new Promise<void>((完成, 拒绝) => {
       图片元素.onload = () => 完成()
@@ -264,7 +265,7 @@ async function 实际载入图标(定义: 点阵图标定义): Promise<已载图
     const 掩码 = 构建墨迹掩码(上下文.getImageData(0, 0, 宽, 高).data, 宽, 高, 定义.掩码模式)
     return { id: 定义.id, name: 定义.name, 字形: 定义.字形, ...掩码 }
   } finally {
-    if (地址 !== 定义.src) URL.revokeObjectURL(地址)
+    if (地址 !== 请求地址) URL.revokeObjectURL(地址)
   }
 }
 
@@ -272,7 +273,13 @@ function 载入图标(定义: 点阵图标定义): Promise<已载图标> {
   const 键 = `${定义.src}::${定义.掩码模式 ?? 'alpha'}`
   let 缓存 = 掩码缓存.get(键)
   if (!缓存) {
-    缓存 = 实际载入图标(定义).catch((错误: unknown) => {
+    缓存 = (async () => {
+      try {
+        return await 实际载入图标(定义)
+      } catch {
+        return await 实际载入图标(定义, 'retry=1')
+      }
+    })().catch((错误: unknown) => {
       掩码缓存.delete(键)
       throw 错误
     })
@@ -461,13 +468,12 @@ export function 创建点阵变形器(
 
   void Promise.allSettled(定义列表.map(载入图标)).then((结果表) => {
     if (已销毁) return
-    const 失败项 = 结果表.filter((r) => r.status === 'rejected')
     已载 = 结果表.filter((r) => r.status === 'fulfilled').map((r) => r.value)
 
-    if (!已载.length || 失败项.length) {
+    if (!已载.length) {
       选项.on加载失败?.()
+      return
     }
-    if (!已载.length) return
     选项.on序号变更?.(0, 已载[0].name, 已载.length)
 
     自动切换时刻 = 时间 + 自动切换间隔秒

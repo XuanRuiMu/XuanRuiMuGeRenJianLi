@@ -3,6 +3,10 @@
     {
       "仓库": "XuanRuiMu/LianAiBaGuanLiZhongXin",
       "原因": "简历知识库对该仓库有「不得出现」的硬断言（resumeKnowledgeBase.test.ts），快照阶段即排除"
+    },
+    {
+      "仓库": "XuanRuiMu/YangLai",
+      "原因": "简历项目已由「GTA6联机版」替代，GitHub 快照不再纳入旧项目，避免知识库与展示口径冲突"
     }
   ],
   "README屏蔽词": [

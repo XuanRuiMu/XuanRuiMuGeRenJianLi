@@ -1,6 +1,6 @@
 import { t, type 翻译键 } from '../国际化/翻译'
 import { 资源路径 } from '../库/资源路径'
-import { 羊来官网地址 } from './项目'
+import { GTA6联机版网址, 恋爱吧网址, 本站网址 } from './项目'
 
 const 项目图目录 = 资源路径('/showcase')
 
@@ -94,7 +94,7 @@ const 源板块表: 板块声明[] = [
         id: 'resumeTheater',
         标题键: 'showcase.cards.resumeTheater.title',
         描述键: 'showcase.cards.resumeTheater.desc',
-        href: 'https://github.com/XuanRuiMu/XuanRuiMuGeRenJianLi',
+        href: 本站网址,
       },
       {
         id: 'xrmUi',
@@ -150,7 +150,7 @@ const 源板块表: 板块声明[] = [
         id: 'repoLove',
         标题键: 'showcase.cards.repoLove.title',
         描述键: 'showcase.cards.repoLove.desc',
-        href: 'https://github.com/XuanRuiMu/HeWoLianAiBa',
+        href: 恋爱吧网址,
       },
       {
         id: 'repoData',
@@ -159,10 +159,10 @@ const 源板块表: 板块声明[] = [
         href: 'https://github.com/XuanRuiMu/LianAiBaGuanLiZhongXin',
       },
       {
-        id: 'yanglai',
-        标题键: 'showcase.cards.yanglai.title',
-        描述键: 'showcase.cards.yanglai.desc',
-        href: 羊来官网地址,
+        id: 'gta6',
+        标题键: 'showcase.cards.gta6.title',
+        描述键: 'showcase.cards.gta6.desc',
+        href: GTA6联机版网址,
       },
     ],
   },

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { Menu, X, SlidersHorizontal } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion'
 import { 合并类名 } from '../../库/工具'
 import { t, type 翻译键 } from '../../国际化/翻译'
@@ -54,33 +53,6 @@ export function KeDiaoDaoHang({ className }: 可调导航属性) {
     </button>
   )
 
-  const 特效面板触发器 = (
-    <div id="starry-gui-root" className="relative z-20 shrink-0">
-      <button
-        id="starry-gui-trigger"
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded="false"
-        aria-label={t('starryBg.panelTrigger')}
-        title={t('starryBg.panelTrigger')}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      >
-        <SlidersHorizontal size={16} />
-      </button>
-    </div>
-  )
-
-  const 特效面板插槽 =
-    typeof document !== 'undefined'
-      ? createPortal(
-          <div
-            id="starry-gui-slot"
-            className="fixed z-[1000] hidden w-[300px] overflow-hidden rounded-lg border border-border bg-surface shadow-xl"
-          />,
-          document.body
-        )
-      : null
-
   const 导航链接胶囊 = (区块: 应用板块, 额外类名?: string) => (
     <button
       key={区块}
@@ -110,11 +82,7 @@ export function KeDiaoDaoHang({ className }: 可调导航属性) {
           可见 && 'shadow-lg'
         )}
       >
-        <div className="relative z-20 flex shrink-0 items-center gap-2">
-          {标志}
-          {特效面板触发器}
-        </div>
-        {特效面板插槽}
+        <div className="relative z-20 flex shrink-0 items-center gap-2">{标志}</div>
 
         <div className="absolute inset-0 hidden flex-1 flex-row items-center justify-center space-x-2 lg:flex">
           {导航区块表.map((区块) => 导航链接胶囊(区块))}

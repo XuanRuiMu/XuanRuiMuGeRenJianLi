@@ -1,6 +1,6 @@
 # 玄锐暮个人简历 · XuanRuiMuGeRenJianLi
 
-> AI-Native 开发者的 3D 星际档案馆在线简历 —— 沉浸式 3D 场景 + Cmd+K 命令面板 + AI 问答 + 技能雷达图 + PWA 安装，把「简历」做成一款浏览体验。
+> 玄锐暮在线简历：3D 星际档案馆 —— 沉浸式 3D 场景 + Cmd+K 命令面板 + AI 问答 + 技能雷达图 + PWA 安装，把「简历」做成一款浏览体验。
 
 [![Stars](https://img.shields.io/github/stars/XuanRuiMu/XuanRuiMuGeRenJianLi?style=flat&logo=github)](https://github.com/XuanRuiMu/XuanRuiMuGeRenJianLi/stargazers)
 [![Forks](https://img.shields.io/github/forks/XuanRuiMu/XuanRuiMuGeRenJianLi?style=flat&logo=github)](https://github.com/XuanRuiMu/XuanRuiMuGeRenJianLi/forks)
@@ -46,7 +46,7 @@
 | 💼 经历（Experience） | 履历时间线                                                      |
 | ✉️ 联系（Contact）    | 联系方式与二维码                                                |
 
-**作品集走廊陈列**（部分）：[循环工程](https://github.com/XuanRuiMu/loop-engineering)、[和我恋爱吧](https://github.com/XuanRuiMu/HeWoLianAiBa)、[恋爱吧管理中心](https://github.com/XuanRuiMu/LianAiBaGuanLiZhongXin)、[羊来直播间](https://xuanruimu.github.io/YangLai/)、B站系列课程（Python 编程题精讲 / 计算机网络 / MySQL 数据库精讲 / 汇编语言程序设计 / 计算机组成原理 / 马克思主义原理精讲 / 毕业论文全流程指导）、原创相声、暮澜纪元小说与 UI 设计、爵士乐作品等。
+**作品集走廊陈列**（部分）：[循环工程](https://github.com/XuanRuiMu/loop-engineering)、[和我恋爱吧](https://github.com/XuanRuiMu/HeWoLianAiBa)、[恋爱吧管理中心](https://github.com/XuanRuiMu/LianAiBaGuanLiZhongXin)、[GTA6联机版](https://gta6.xuanruimu.top/)、B站系列课程（Python 编程题精讲 / 计算机网络 / MySQL 数据库精讲 / 汇编语言程序设计 / 计算机组成原理 / 马克思主义原理精讲 / 毕业论文全流程指导）、原创相声、暮澜纪元小说与 UI 设计、爵士乐作品等。
 
 ---
 
@@ -122,7 +122,7 @@ XuanRuiMuGeRenJianLi/
 
 作品集配图**文件名 = 卡片项目名一字不差**（项目名即 `src/国际化/zh-CN.json` 中 `showcase.cards.<id>.title` 的字面值，含空格、间隔号「·」、书名号《》、全角括号（））。配图路径由项目名自动派生，代码里不写死路径，换图三步：
 
-1. 把新图**重命名为项目名**（如 `羊来.png`），放进 `public/showcase/`；
+1. 把新图**重命名为项目名**（如 `GTA6联机版.png`），放进 `public/showcase/`；
 2. 刷新页面。
 
 线上生效需重新构建并部署。项目名里的空格只在 URL 中编码成 `%20`，磁盘文件名照旧是带空格的项目名。增删卡片改 `src/数据/展示.ts`；`public/showcase/` 下每个图片文件必须恰好被一张卡片引用，漏放图、多放图、项目名含非法文件名字符都会被 `src/数据/展示.test.ts` 拦下。

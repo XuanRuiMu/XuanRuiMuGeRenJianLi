@@ -872,6 +872,8 @@ html.circular-reveal-active::view-transition-old(root) {
   --note-text-soft: #6b5a45;
   --note-link: #8a4d16;
   position: relative;
+  isolation: isolate;
+  contain: paint;
   height: 26rem;
 }
 
@@ -903,6 +905,7 @@ html.circular-reveal-active::view-transition-old(root) {
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
+  touch-action: pan-x;
   scrollbar-width: thin;
   scrollbar-color: var(--color-primary) transparent;
 }
@@ -954,8 +957,8 @@ html.circular-reveal-active::view-transition-old(root) {
   pointer-events: none;
   z-index: 0;
 
-  -webkit-mask-image: url('/images/标准.png');
-  mask-image: url('/images/标准.png');
+  -webkit-mask-image: url('/images/标准.webp');
+  mask-image: url('/images/标准.webp');
   -webkit-mask-size: contain;
   mask-size: contain;
   -webkit-mask-position: center top;

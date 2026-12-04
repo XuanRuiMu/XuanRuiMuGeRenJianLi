@@ -73,6 +73,27 @@ describe('HeroSection', () => {
     document.createElement = 原始创建元素
   })
 
+  it('首屏直接给出三个上线项目入口且地址按站点名映射', () => {
+    render(<ShouPingBanKuai />)
+    const 区块 = screen.getByTestId('hero-live-projects')
+    expect(区块).toBeInTheDocument()
+    const 链接表 = Array.from(区块.querySelectorAll('a'))
+    expect(链接表.map((链接) => 链接.getAttribute('href'))).toEqual([
+      'https://gerenjianli.xuanruimu.top/',
+      'https://hewolianaiba.xuanruimu.top/login',
+      'https://gta6.xuanruimu.top/',
+    ])
+    for (const 链接 of 链接表) {
+      expect(链接).toHaveAttribute('target', '_blank')
+      expect(链接.getAttribute('rel') ?? '').toContain('noopener')
+      expect(链接.getAttribute('rel') ?? '').toContain('noreferrer')
+    }
+    expect(区块.textContent).toContain(t('hero.liveResume'))
+    expect(区块.textContent).toContain(t('hero.liveLove'))
+    expect(区块.textContent).toContain(t('hero.liveGta6'))
+    expect(链接表).toHaveLength(3)
+  })
+
   it('renders the tech stack ASCII morph (canvas + name-only link, single icon at a time)', () => {
     render(<ShouPingBanKuai />)
     expect(screen.getByTestId('tech-ascii-canvas')).toBeInTheDocument()

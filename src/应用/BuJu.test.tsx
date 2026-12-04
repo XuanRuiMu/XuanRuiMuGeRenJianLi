@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { BuJu } from './BuJu'
+import { t } from '../国际化/翻译'
 
 vi.mock('../组件/主题切换/ZhuTiQieHuan', () => ({
   ZhuTiQieHuan: () => <button type="button" data-testid="theme-toggle" />,
@@ -54,11 +55,25 @@ describe('Layout', () => {
       </BuJu>
     )
 
-    expect(document.getElementById('starry-gui-root')).toBeInTheDocument()
+    expect(document.getElementById('starry-gui-slot')).toBeInTheDocument()
     expect(screen.getByTestId('theme-toggle')).toBeInTheDocument()
     expect(screen.getByTestId('command-palette')).toBeInTheDocument()
     expect(screen.getByTestId('ai-chat')).toBeInTheDocument()
     expect(screen.getByTestId('pwa-status')).toBeInTheDocument()
+  })
+
+  it('星系参数面板触发器收进页脚彩蛋，且不再出现在首屏', () => {
+    render(
+      <BuJu>
+        <div>page</div>
+      </BuJu>
+    )
+    const 触发器 = document.getElementById('starry-gui-trigger')
+    expect(触发器).not.toBeNull()
+    expect(触发器?.closest('footer')).not.toBeNull()
+    expect(触发器?.getAttribute('aria-haspopup')).toBe('dialog')
+    expect(触发器?.getAttribute('aria-expanded')).toBe('false')
+    expect(触发器).toHaveTextContent(t('footer.effectPanel'))
   })
 
   it('页脚始终挂载访客人数徽章', () => {

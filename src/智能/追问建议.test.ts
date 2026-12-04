@@ -20,10 +20,10 @@ describe('追问建议根因：每次回答后3个可继续选项', () => {
     expect(建议).toEqual(翻译数组('ai.followUps.projectsLove'))
   })
 
-  it('羊来问法命中羊来追问且选项含羊来玩法', () => {
-    const 建议 = 生成追问建议('羊来是做什么的')
-    expect(建议).toEqual(翻译数组('ai.followUps.projectsYangLai'))
-    expect(翻译数组('ai.followUps.projectsYangLai').join('')).toContain('羊来')
+  it('GTA6联机版问法命中GTA6追问且选项含联机玩法', () => {
+    const 建议 = 生成追问建议('GTA6联机版是做什么的')
+    expect(建议).toEqual(翻译数组('ai.followUps.projectsGta6'))
+    expect(翻译数组('ai.followUps.projectsGta6').join('')).toContain('GTA6联机版')
   })
 
   it('本地与LLM链路共用同一引擎：组件信号优先于文本', () => {
@@ -87,7 +87,7 @@ describe('兜底答案的追问分组（FP-04b）：诚实兜底与预制答案�
     { 问句: '你擅长什么', 组: 'tech' },
     { 问句: '介绍一下暮澜纪元', 组: 'projectsXrm' },
     { 问句: '和我恋爱吧是做什么的', 组: 'projectsLove' },
-    { 问句: '羊来是做什么的', 组: 'projectsYangLai' },
+    { 问句: 'GTA6联机版是做什么的', 组: 'projectsGta6' },
     { 问句: '循环工程是什么', 组: 'projectsLove' },
   ]
 

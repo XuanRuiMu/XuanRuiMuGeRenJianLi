@@ -65,12 +65,13 @@ describe('resumeKnowledgeBase', () => {
     }
   })
 
-  it('羊来项目块含整蛊直播间事实且无旧称残留', () => {
+  it('GTA6联机版项目块含开放世界联机事实且无旧称残留', () => {
     const 分块表 = 构建简历知识库()
-    const 羊来 = 分块表.find((分块) => 分块.id === 'project-yangLai')
-    expect(羊来).toBeDefined()
-    expect(羊来?.content).toContain('羊来')
-    expect(羊来?.content).toContain('https://xuanruimu.github.io/YangLai/')
+    const GTA6 = 分块表.find((分块) => 分块.id === 'project-gta6')
+    expect(GTA6).toBeDefined()
+    expect(GTA6?.content).toContain('GTA6联机版')
+    expect(GTA6?.content).toContain('103条原生任务')
+    expect(GTA6?.content).toContain('https://gta6.xuanruimu.top/')
     for (const 分块 of 分块表) {
       expect(分块.content).not.toContain('恋爱吧管理中心')
       expect(分块.content).not.toContain('LianAiBaGuanLiZhongXin')
