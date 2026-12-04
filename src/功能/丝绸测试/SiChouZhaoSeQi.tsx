@@ -8,21 +8,21 @@ interface 着色器属性 {
 }
 
 export function SiChouZhaoSeQi({ 着色器代码, className, uniforms = {} }: 着色器属性) {
-  const 画布引用 = useRef<HTMLCanvasElement>(null)
-  const 统一变量引用 = useRef(uniforms)
-  const [error, 设置错误] = useState<string | null>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const uniformsRef = useRef(uniforms)
+  const [error, setError] = useState<string | null>(null)
 
   useLayoutEffect(() => {
-    统一变量引用.current = uniforms
+    uniformsRef.current = uniforms
   }, [uniforms])
 
   useEffect(() => {
-    const 画布 = 画布引用.current
+    const 画布 = canvasRef.current
     if (!画布) return
 
     const 绘图上下文 = 画布.getContext('webgl2', { alpha: true, antialias: true })
     if (!绘图上下文) {
-      requestAnimationFrame(() => 设置错误(t('skillTest.error.webgl2')))
+      requestAnimationFrame(() => setError(t('skillTest.error.webgl2')))
       return
     }
 
@@ -87,7 +87,7 @@ export function SiChouZhaoSeQi({ 着色器代码, className, uniforms = {} }: �
       程序 = 创建程序(绘图上下文实例, 顶点着色器, 片元着色器)
     } catch (e) {
       console.error('丝绸着色器初始化失败：', e)
-      requestAnimationFrame(() => 设置错误(t('skillTest.error.shader')))
+      requestAnimationFrame(() => setError(t('skillTest.error.shader')))
       return
     }
 
@@ -167,7 +167,7 @@ export function SiChouZhaoSeQi({ 着色器代码, className, uniforms = {} }: �
         (时间 % 86400000) / 1000
       )
 
-      const 当前变量 = 统一变量引用.current
+      const 当前变量 = uniformsRef.current
       for (const [name, value] of Object.entries(当前变量)) {
         if (!(name in 变量位置表)) {
           变量位置表[name] = 绘图上下文实例.getUniformLocation(程序, name)
@@ -211,5 +211,5 @@ export function SiChouZhaoSeQi({ 着色器代码, className, uniforms = {} }: �
     )
   }
 
-  return <canvas ref={画布引用} className={className} style={{ width: '100%', height: '100%', display: 'block' }} />
+  return <canvas ref={canvasRef} className={className} style={{ width: '100%', height: '100%', display: 'block' }} />
 }

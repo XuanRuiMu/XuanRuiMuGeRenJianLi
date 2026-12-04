@@ -52,6 +52,7 @@ export interface AI工具元数据 {
 }
 
 export interface AI消息 {
+  id?: string
   role: 'user' | 'assistant'
   content: string
 
@@ -131,6 +132,13 @@ export const 板块表: Record<string, 应用板块> = {
   CONTACT: 'contact',
 }
 
+let 消息序号 = 0
+
+function 取新消息键(): string {
+  消息序号 += 1
+  return `消息-${消息序号}`
+}
+
 export const useYingYongZhuangTai = create<应用状态>((设置, get) => ({
   活跃区块: null,
   主题: 读取已存主题(),
@@ -155,7 +163,10 @@ export const useYingYongZhuangTai = create<应用状态>((设置, get) => ({
   设置命令面板打开: (open) => 设置({ 命令面板打开: open }),
   切换聊天: () => 设置((状态) => ({ 聊天打开: !状态.聊天打开 })),
   设置聊天打开: (open) => 设置({ 聊天打开: open }),
-  添加AI消息: (消息) => 设置((状态) => ({ AI消息表: [...状态.AI消息表, 消息] })),
+  添加AI消息: (消息) => {
+    const 带键消息 = 消息.id ? 消息 : { ...消息, id: 取新消息键() }
+    设置((状态) => ({ AI消息表: [...状态.AI消息表, 带键消息] }))
+  },
   更新AI消息: (下标, 补丁) =>
     设置((状态) => ({
       AI消息表: 状态.AI消息表.map((消息, i) => (i === 下标 ? { ...消息, ...补丁 } : 消息)),

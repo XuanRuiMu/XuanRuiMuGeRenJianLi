@@ -20,21 +20,21 @@ const GithubTuBiao = ({ className = 'h-5 w-5' }: { className?: string }) => (
 )
 
 export function LianXiBanKuai() {
-  const [已复制, 设置已复制] = useState<string | null>(null)
-  const [二维码缺失, 设置二维码缺失] = useState<Record<string, boolean>>({})
-  const 复制定时器 = useRef<number | undefined>(undefined)
+  const [copied, setCopied] = useState<string | null>(null)
+  const [missingQr, setMissingQr] = useState<Record<string, boolean>>({})
+  const copyTimerRef = useRef<number | undefined>(undefined)
 
   const 处理复制 = useCallback(async (id: string, 文本: string) => {
     try {
       await navigator.clipboard.writeText(文本)
-      设置已复制(id)
-      window.clearTimeout(复制定时器.current)
-      复制定时器.current = window.setTimeout(() => 设置已复制(null), 2000)
+      setCopied(id)
+      window.clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = window.setTimeout(() => setCopied(null), 2000)
     } catch {}
   }, [])
 
   const 复制按钮 = (id: string, 文本: string, 标签: string) => {
-    const 命中 = 已复制 === id
+    const 命中 = copied === id
     return (
       <button
         type="button"
@@ -155,14 +155,14 @@ export function LianXiBanKuai() {
                   </span>
                   {复制按钮(卡片.id, 卡片.value, 卡片.label)}
                 </div>
-                {!二维码缺失[卡片.id] && (
+                {!missingQr[卡片.id] && (
                   <div className="flex justify-center">
                     <img
                       src={卡片.src}
                       alt={卡片.alt}
                       loading="lazy"
                       className="h-36 w-36 rounded-lg border border-border object-cover"
-                      onError={() => 设置二维码缺失((上一个) => ({ ...上一个, [卡片.id]: true }))}
+                      onError={() => setMissingQr((上一个) => ({ ...上一个, [卡片.id]: true }))}
                     />
                   </div>
                 )}

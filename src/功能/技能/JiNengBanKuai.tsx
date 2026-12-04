@@ -211,27 +211,27 @@ export function JiNengBanKuai() {
   const 分组表 = 技能组表()
   const 主轴表 = 雷达轴表.filter((轴) => !轴.辅修)
   const 气泡说明Id = useId()
-  const [悬停轴Id, 设置悬停轴Id] = useState<string | null>(null)
-  const 当前轴Id = 悬停轴Id
+  const [hoverAxisId, setHoverAxisId] = useState<string | null>(null)
+  const 当前轴Id = hoverAxisId
   const 当前轴索引 = 雷达轴表.findIndex((轴) => 轴.id === 当前轴Id)
   const 当前轴 = 当前轴索引 >= 0 ? 雷达轴表[当前轴索引] : null
   const 当前视觉 = 当前轴 ? 气泡视觉表[当前轴.id] : undefined
   const 当前说明Id = 当前轴 ? `${气泡说明Id}-${当前轴.id}` : 气泡说明Id
   const [当前X, 当前Y] = 当前轴索引 >= 0 ? 指向(当前轴索引 * (360 / 数量), (当前轴?.level ?? 0) / 100) : [0, 0]
 
-  const 指标区引用 = useRef<HTMLDivElement>(null)
-  const [进入视口, 设置进入视口] = useState(false)
+  const metricsRef = useRef<HTMLDivElement>(null)
+  const [inView, setInView] = useState(false)
   useEffect(() => {
-    const 元素 = 指标区引用.current
+    const 元素 = metricsRef.current
     if (!元素) return
     if (typeof IntersectionObserver === 'undefined') {
-      queueMicrotask(() => 设置进入视口(true))
+      queueMicrotask(() => setInView(true))
       return
     }
     const 观察器 = new IntersectionObserver(
       ([条目]) => {
         if (条目.isIntersecting) {
-          设置进入视口(true)
+          setInView(true)
           观察器.disconnect()
         }
       },
@@ -239,13 +239,13 @@ export function JiNengBanKuai() {
     )
     观察器.observe(元素)
     return () => 观察器.disconnect()
-  }, [指标区引用])
+  }, [metricsRef])
 
   return (
     <BanKuai id="skills" title={t('skills.title')}>
-      <div ref={指标区引用} data-skill-metrics="true" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div ref={metricsRef} data-skill-metrics="true" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {指标表.map((指标) => (
-          <JiNengZhiBiaoKaPian key={指标.id} 指标={指标} 启动={进入视口} 动画={!减少} />
+          <JiNengZhiBiaoKaPian key={指标.id} 指标={指标} 启动={inView} 动画={!减少} />
         ))}
       </div>
 
@@ -291,7 +291,7 @@ export function JiNengBanKuai() {
               data-radar-overlay="true"
               className="relative w-full overflow-visible"
 
-              onPointerLeave={() => 设置悬停轴Id(null)}
+              onPointerLeave={() => setHoverAxisId(null)}
             >
               <svg viewBox={画布} className="block h-auto w-full" role="group" aria-label={t('skills.radarTitle')}>
                 {环表.map((等级) => (
@@ -303,10 +303,18 @@ export function JiNengBanKuai() {
                     strokeWidth={1}
                   />
                 ))}
-                {雷达轴表.map((_, i) => {
+                {雷达轴表.map((轴, i) => {
                   const [x, y] = 指向(i * (360 / 数量), 1)
                   return (
-                    <line key={i} x1={中心} y1={中心} x2={x} y2={y} stroke="rgba(125,211,252,0.18)" strokeWidth={1} />
+                    <line
+                      key={轴.id}
+                      x1={中心}
+                      y1={中心}
+                      x2={x}
+                      y2={y}
+                      stroke="rgba(125,211,252,0.18)"
+                      strokeWidth={1}
+                    />
                   )
                 })}
                 <polygon
@@ -354,8 +362,8 @@ export function JiNengBanKuai() {
                       r={当前轴?.id === 轴.id ? 5 : 3}
                       fill="#38bdf8"
                       className="cursor-default"
-                      onMouseEnter={() => 设置悬停轴Id(轴.id)}
-                      onMouseLeave={() => 设置悬停轴Id(null)}
+                      onMouseEnter={() => setHoverAxisId(轴.id)}
+                      onMouseLeave={() => setHoverAxisId(null)}
                       role="img"
                       aria-label={t(维度标题键(轴.id))}
                     />

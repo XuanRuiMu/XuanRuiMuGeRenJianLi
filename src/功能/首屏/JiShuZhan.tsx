@@ -11,10 +11,10 @@ const 浅色字形颜色 = '#1e293b'
 export function JiShuZhan() {
   const 减少动画 = useJianShaoDongHua()
   const 是深色 = useShiFouAnSe()
-  const 画布引用 = useRef<HTMLCanvasElement>(null)
-  const 变形器引用 = useRef<ReturnType<typeof 创建点阵变形器>>(null)
-  const [当前, 设当前] = useState<{ 序号: number; 名称: string; 总数: number } | null>(null)
-  const [失败, 设失败] = useState(false)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const morpherRef = useRef<ReturnType<typeof 创建点阵变形器>>(null)
+  const [current, setCurrent] = useState<{ 序号: number; 名称: string; 总数: number } | null>(null)
+  const [failed, setFailed] = useState(false)
 
   const 图标定义 = useMemo<点阵图标定义[]>(
     () =>
@@ -29,36 +29,36 @@ export function JiShuZhan() {
   )
 
   const 字形颜色 = 是深色 ? 深色字形颜色 : 浅色字形颜色
-  const 当前减少动画 = useRef(减少动画)
-  const 当前字形颜色 = useRef(字形颜色)
+  const reduceMotionRef = useRef(减少动画)
+  const glyphColorRef = useRef(字形颜色)
 
   useEffect(() => {
-    当前减少动画.current = 减少动画
-    变形器引用.current?.设静态(减少动画)
+    reduceMotionRef.current = 减少动画
+    morpherRef.current?.设静态(减少动画)
   }, [减少动画])
 
   useEffect(() => {
-    当前字形颜色.current = 字形颜色
-    变形器引用.current?.设颜色(字形颜色)
+    glyphColorRef.current = 字形颜色
+    morpherRef.current?.设颜色(字形颜色)
   }, [字形颜色])
 
   useEffect(() => {
-    const 画布 = 画布引用.current
+    const 画布 = canvasRef.current
     if (!画布) return
     const 变形器 = 创建点阵变形器(画布, 图标定义, {
-      静态: 当前减少动画.current,
-      颜色: 当前字形颜色.current,
-      on序号变更: (序号, 名称, 总数) => 设当前({ 序号, 名称, 总数 }),
-      on加载失败: () => 设失败(true),
+      静态: reduceMotionRef.current,
+      颜色: glyphColorRef.current,
+      on序号变更: (序号, 名称, 总数) => setCurrent({ 序号, 名称, 总数 }),
+      on加载失败: () => setFailed(true),
     })
-    变形器引用.current = 变形器
+    morpherRef.current = 变形器
     return () => {
       变形器?.销毁()
-      变形器引用.current = null
+      morpherRef.current = null
     }
   }, [图标定义])
 
-  const 当前卡片 = 当前 ? 技术卡表.find((卡片) => 卡片.name === 当前.名称) : undefined
+  const 当前卡片 = current ? 技术卡表.find((卡片) => 卡片.name === current.名称) : undefined
   const 归属名表 = 当前卡片 ? 当前卡片.项目.map(取项目归属名) : []
 
   return (
@@ -69,15 +69,15 @@ export function JiShuZhan() {
       <button
         type="button"
 
-        aria-label={当前 ? `${t('hero.techSwitchAria')} ${当前.名称}` : t('hero.techSwitchAria')}
-        aria-disabled={失败 || undefined}
+        aria-label={current ? `${t('hero.techSwitchAria')} ${current.名称}` : t('hero.techSwitchAria')}
+        aria-disabled={failed || undefined}
         data-testid="tech-morph-button"
         className="block w-full max-w-[520px] cursor-pointer rounded-xl p-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#7dd3fc]/70 light:focus-visible:outline-[#0369a1]/70"
       >
         <canvas
-          ref={画布引用}
+          ref={canvasRef}
           role="img"
-          aria-label={当前 ? `${当前.名称}${t('hero.techCanvasAria')}` : t('hero.techTitle')}
+          aria-label={current ? `${current.名称}${t('hero.techCanvasAria')}` : t('hero.techTitle')}
           data-testid="tech-ascii-canvas"
           className="block h-[320px] w-full"
         />
@@ -94,7 +94,7 @@ export function JiShuZhan() {
           {当前卡片.name} ↗ <span className="font-sans opacity-60 light:opacity-100">· {归属名表.join('、')}</span>
         </a>
       )}
-      {失败 && (
+      {failed && (
         <p role="status" data-testid="tech-load-fail" className="mt-3 text-xs text-[#f0abfc] light:text-rose-600">
           {t('hero.techLoadFail')}
         </p>

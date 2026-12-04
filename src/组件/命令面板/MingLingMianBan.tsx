@@ -60,26 +60,26 @@ export function MingLingMianBan() {
   const 切换聊天 = useYingYongZhuangTai((状态) => 状态.切换聊天)
   const 切换区块 = useYingYongZhuangTai((状态) => 状态.切换到区块)
   const { theme: 主题, setTheme: 设置主题 } = useZhuTiXiTong()
-  const 触发元素引用 = useRef<HTMLElement | null>(null)
-  const 跳过焦点恢复引用 = useRef(false)
-  const 目标打开状态引用 = useRef(open)
-  const 切换序号引用 = useRef(0)
+  const triggerElementRef = useRef<HTMLElement | null>(null)
+  const skipFocusRestoreRef = useRef(false)
+  const targetOpenStateRef = useRef(open)
+  const toggleSeqRef = useRef(0)
 
   useEffect(() => {
-    目标打开状态引用.current = open
+    targetOpenStateRef.current = open
   }, [open])
 
   const 带过渡设置展开 = useCallback(
     (value: boolean) => {
-      目标打开状态引用.current = value
-      const 切换序号 = ++切换序号引用.current
+      targetOpenStateRef.current = value
+      const 切换序号 = ++toggleSeqRef.current
       if (value && typeof document !== 'undefined') {
         const 当前焦点 = document.activeElement
-        触发元素引用.current = 当前焦点 instanceof HTMLElement ? 当前焦点 : null
+        triggerElementRef.current = 当前焦点 instanceof HTMLElement ? 当前焦点 : null
       }
       if (value) {
         void 启动视图过渡(() => {
-          if (切换序号 !== 切换序号引用.current || !目标打开状态引用.current) return
+          if (切换序号 !== toggleSeqRef.current || !targetOpenStateRef.current) return
           设置展开(value)
         })
       } else {
@@ -93,7 +93,7 @@ export function MingLingMianBan() {
     const 处理按键 = (事件: KeyboardEvent) => {
       if ((事件.metaKey || 事件.ctrlKey) && 事件.key.toLowerCase() === 'k') {
         事件.preventDefault()
-        带过渡设置展开(!目标打开状态引用.current)
+        带过渡设置展开(!targetOpenStateRef.current)
       }
       if (事件.key === 'Escape') {
         带过渡设置展开(false)
@@ -105,10 +105,10 @@ export function MingLingMianBan() {
 
   useEffect(() => {
     if (open) return
-    const 触发元素 = 触发元素引用.current
-    触发元素引用.current = null
-    if (跳过焦点恢复引用.current) {
-      跳过焦点恢复引用.current = false
+    const 触发元素 = triggerElementRef.current
+    triggerElementRef.current = null
+    if (skipFocusRestoreRef.current) {
+      skipFocusRestoreRef.current = false
       return
     }
     if (触发元素 && document.contains(触发元素)) {
@@ -142,7 +142,7 @@ export function MingLingMianBan() {
 
   const 关闭后执行 = useCallback(
     (目标区块: string, 动作: () => void) => {
-      跳过焦点恢复引用.current = true
+      skipFocusRestoreRef.current = true
       带过渡设置展开(false)
       window.requestAnimationFrame(() => {
         动作()

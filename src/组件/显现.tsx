@@ -11,14 +11,14 @@ interface 显现属性 {
 
 export function XianXian({ children, className, 延迟 = 0, id }: 显现属性) {
   const ref = useRef<HTMLDivElement>(null)
-  const [可见, 设置可见] = useState(false)
+  const [visible, setVisible] = useState(false)
 
   useEffect(() => {
     const 元素 = ref.current
     if (!元素) return
 
     if (typeof IntersectionObserver === 'undefined') {
-      queueMicrotask(() => 设置可见(true))
+      queueMicrotask(() => setVisible(true))
       return
     }
 
@@ -26,7 +26,7 @@ export function XianXian({ children, className, 延迟 = 0, id }: 显现属性) 
       (条目表) => {
         for (const 条目 of 条目表) {
           if (条目.isIntersecting) {
-            设置可见(true)
+            setVisible(true)
             观察器.unobserve(条目.target)
           }
         }
@@ -42,7 +42,7 @@ export function XianXian({ children, className, 延迟 = 0, id }: 显现属性) 
     <div
       ref={ref}
       id={id}
-      className={合并类名('reveal', 可见 && 'reveal--visible', className)}
+      className={合并类名('reveal', visible && 'reveal--visible', className)}
       style={延迟 ? { transitionDelay: `${延迟}ms` } : undefined}
     >
       {children}

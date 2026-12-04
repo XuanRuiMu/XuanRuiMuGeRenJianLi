@@ -114,8 +114,8 @@ function ShiJianXianXuanRanQi({ 组件 }: 界面组件渲染属性<时间线组�
     <div className="rounded-xl border border-border bg-surface-elevated p-4">
       <h3 className="mb-3 text-xs font-medium text-text-primary">{title}</h3>
       <div className="relative space-y-4 pl-4 before:absolute before:left-1.5 before:top-1 before:h-[calc(100%-8px)] before:w-px before:bg-border">
-        {条目表.map((条目, 下标) => (
-          <div key={`${条目.年份}-${下标}`} className="relative">
+        {条目表.map((条目) => (
+          <div key={`${条目.年份}-${条目.标签}`} className="relative">
             <span className="absolute -left-4 top-1 h-3 w-3 rounded-full border-2 border-border bg-surface" />
             {条目.年份 && <p className="text-[10px] font-medium text-primary">{条目.年份}</p>}
             <p className="text-xs text-text-secondary">{条目.标签}</p>
@@ -127,12 +127,12 @@ function ShiJianXianXuanRanQi({ 组件 }: 界面组件渲染属性<时间线组�
 }
 
 function LianXiLianJieXuanRanQi() {
-  const [已复制, 设置已复制] = useState<string | null>(null)
-  const 计时器 = useRef<number | undefined>(undefined)
+  const [copied, setCopied] = useState<string | null>(null)
+  const timerRef = useRef<number | undefined>(undefined)
   const 标记复制成功 = (id: string) => {
-    设置已复制(id)
-    window.clearTimeout(计时器.current)
-    计时器.current = window.setTimeout(() => 设置已复制(null), 2000)
+    setCopied(id)
+    window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => setCopied(null), 2000)
   }
   const 复制文本 = async (id: string, 文本: string) => {
     try {
@@ -193,9 +193,9 @@ function LianXiLianJieXuanRanQi() {
           onClick={() => 复制并唤起('qq', 个人信息.QQ, `tencent://message/?uin=${encodeURIComponent(个人信息.QQ)}`)}
           className={按钮样式}
         >
-          {已复制 === 'qq' ? <Check size={12} /> : <Copy size={12} />}
+          {copied === 'qq' ? <Check size={12} /> : <Copy size={12} />}
           <span className="truncate">
-            {t('ai.contactLinks.qq')} · {已复制 === 'qq' ? t('ai.contactLinks.copied') : t('ai.contactLinks.copy')}
+            {t('ai.contactLinks.qq')} · {copied === 'qq' ? t('ai.contactLinks.copied') : t('ai.contactLinks.copy')}
           </span>
         </button>
         <button
@@ -204,10 +204,10 @@ function LianXiLianJieXuanRanQi() {
           onClick={() => 复制并唤起('wechat', 个人信息.wechat, 'weixin://')}
           className={按钮样式}
         >
-          {已复制 === 'wechat' ? <Check size={12} /> : <Copy size={12} />}
+          {copied === 'wechat' ? <Check size={12} /> : <Copy size={12} />}
           <span className="truncate">
             {t('ai.contactLinks.wechat')} ·{' '}
-            {已复制 === 'wechat' ? t('ai.contactLinks.copied') : t('ai.contactLinks.copy')}
+            {copied === 'wechat' ? t('ai.contactLinks.copied') : t('ai.contactLinks.copy')}
           </span>
         </button>
         <button
@@ -216,10 +216,10 @@ function LianXiLianJieXuanRanQi() {
           onClick={() => void 复制文本('phone', 个人信息.电话)}
           className={合并类名(按钮样式, 'col-span-2')}
         >
-          {已复制 === 'phone' ? <Check size={12} /> : <Copy size={12} />}
+          {copied === 'phone' ? <Check size={12} /> : <Copy size={12} />}
           <span className="truncate">
             {t('ai.contactLinks.phone')} ·{' '}
-            {已复制 === 'phone' ? t('ai.contactLinks.copied') : t('ai.contactLinks.copy')}
+            {copied === 'phone' ? t('ai.contactLinks.copied') : t('ai.contactLinks.copy')}
           </span>
         </button>
       </div>

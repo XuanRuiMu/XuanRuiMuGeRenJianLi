@@ -17,26 +17,26 @@ interface 可调导航属性 {
 
 export function KeDiaoDaoHang({ className }: 可调导航属性) {
   const 切换区块 = useYingYongZhuangTai((状态) => 状态.切换到区块)
-  const [移动菜单打开, 设置移动菜单打开] = useState(false)
-  const [可见, 设置可见] = useState(false)
-  const [是桌面, 设置是桌面] = useState(
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
   )
   const { scrollY } = useScroll()
 
   useEffect(() => {
     const 查询 = window.matchMedia('(min-width: 1024px)')
-    const 处理变更 = (事件: MediaQueryListEvent) => 设置是桌面(事件.matches)
+    const 处理变更 = (事件: MediaQueryListEvent) => setIsDesktop(事件.matches)
     查询.addEventListener('change', 处理变更)
     return () => 查询.removeEventListener('change', 处理变更)
   }, [])
 
   useMotionValueEvent(scrollY, 'change', (最新) => {
-    设置可见(最新 > 滚动阈值)
+    setVisible(最新 > 滚动阈值)
   })
 
   const 跳转 = (区块: 应用板块) => {
-    设置移动菜单打开(false)
+    setMobileMenuOpen(false)
     切换区块(区块)
   }
 
@@ -68,18 +68,18 @@ export function KeDiaoDaoHang({ className }: 可调导航属性) {
     <div className={合并类名('fixed inset-x-0 top-0 z-50 w-full pt-2', className)}>
       <motion.div
         animate={{
-          backdropFilter: 可见 ? 'blur(16px) saturate(180%)' : 'none',
-          boxShadow: 可见
+          backdropFilter: visible ? 'blur(16px) saturate(180%)' : 'none',
+          boxShadow: visible
             ? '0 8px 32px rgba(12, 74, 110, 0.3), 0 4px 16px rgba(12, 74, 110, 0.2), 0 0 0 1px rgba(125, 211, 252, 0.1), 0 1px 0 rgba(255, 255, 255, 0.05) inset'
             : 'none',
-          width: 可见 ? (是桌面 ? '40%' : '90%') : '100%',
-          y: 可见 ? 20 : 0,
+          width: visible ? (isDesktop ? '40%' : '90%') : '100%',
+          y: visible ? 20 : 0,
         }}
         transition={{ type: 'spring', stiffness: 200, damping: 50 }}
         style={{ minWidth: 'min(800px, 100%)' }}
         className={合并类名(
           'glass-nav relative z-[60] mx-auto flex w-full max-w-[calc(100vw-2rem)] flex-row items-center justify-between self-start rounded-full px-4 py-2 lg:max-w-7xl',
-          可见 && 'shadow-lg'
+          visible && 'shadow-lg'
         )}
       >
         <div className="relative z-20 flex shrink-0 items-center gap-2">{标志}</div>
@@ -92,19 +92,19 @@ export function KeDiaoDaoHang({ className }: 可调导航属性) {
           <ZhuTiQieHuan />
           <button
             type="button"
-            onClick={() => 设置移动菜单打开(!移动菜单打开)}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
-            aria-expanded={移动菜单打开}
+            aria-expanded={mobileMenuOpen}
             aria-label={t('nav.main')}
           >
-            {移动菜单打开 ? <X size={22} /> : <Menu size={22} />}
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </motion.div>
 
       {}
       <AnimatePresence>
-        {移动菜单打开 && (
+        {mobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

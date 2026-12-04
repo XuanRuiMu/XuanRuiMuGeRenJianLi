@@ -132,7 +132,7 @@ export function LiangYiShuangBiJi({ 填充 = false }: 晾衣绳便签属性) {
   const 风力强度 = useBianQianFengLi((s) => s.风力强度)
   const 容器Ref = useRef<HTMLDivElement>(null)
   const 画布Ref = useRef<HTMLCanvasElement>(null)
-  const 便签Refs = useRef<Array<HTMLDivElement | null>>([])
+  const noteElementsRef = useRef<Array<HTMLDivElement | null>>([])
   const 风力Ref = useRef(风力强度)
   const 引擎Ref = useRef<晾衣架物理引擎 | null>(null)
 
@@ -155,7 +155,7 @@ export function LiangYiShuangBiJi({ 填充 = false }: 晾衣绳便签属性) {
 
     const 同步快照 = (快照: 晾衣架快照) => {
       for (let i = 0; i < 快照.便签.length; i++) {
-        const 元素 = 便签Refs.current[i]
+        const 元素 = noteElementsRef.current[i]
         if (!元素) continue
         const 便签 = 快照.便签[i]
         元素.style.width = `${便签.宽.toFixed(2)}px`
@@ -293,7 +293,7 @@ export function LiangYiShuangBiJi({ 填充 = false }: 晾衣绳便签属性) {
             <div
               key={项目.id}
               ref={(元素) => {
-                便签Refs.current[下标] = 元素
+                noteElementsRef.current[下标] = 元素
               }}
               className="clothesline-note select-text"
               data-tint={下标 % 4}

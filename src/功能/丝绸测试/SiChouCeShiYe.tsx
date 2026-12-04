@@ -326,10 +326,10 @@ interface 板块组件属性 {
 }
 
 function KongZhiFenQu({ title, 默认展开 = true, children }: 板块组件属性) {
-  const [open, 设置展开] = useState(默认展开)
+  const [open, setOpen] = useState(默认展开)
   return (
     <div className="border-b border-[var(--ctrl-border)] pb-3 mb-3">
-      <button onClick={() => 设置展开(!open)} className="w-full flex items-center justify-between py-1 text-left">
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between py-1 text-left">
         <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ctrl-primary)' }}>
           {title}
         </span>
@@ -373,69 +373,69 @@ const 页面字段表 = {
 } as const
 
 export function SiChouCeShiYe() {
-  const [丝绸, 设置丝绸] = useState<丝绸参数>(默认丝绸)
-  const [页面, 设置页面] = useState<页面参数>(默认页面)
-  const [面板打开, 设置面板打开] = useState(true)
-  const [当前预设, 设置当前预设] = useState<预设标识>(预设标识表[0])
+  const [silk, setSilk] = useState<丝绸参数>(默认丝绸)
+  const [page, setPage] = useState<页面参数>(默认页面)
+  const [panelOpen, setPanelOpen] = useState(true)
+  const [preset, setPreset] = useState<预设标识>(预设标识表[0])
 
   const 更新丝绸 = useCallback((键: keyof typeof 丝绸字段表, 值: number | [number, number, number]) => {
-    设置丝绸((上一个) => ({ ...上一个, [丝绸字段表[键]]: 值 }) as 丝绸参数)
+    setSilk((上一个) => ({ ...上一个, [丝绸字段表[键]]: 值 }) as 丝绸参数)
   }, [])
 
   const 更新页面 = useCallback((键: keyof typeof 页面字段表, 值: string | number) => {
-    设置页面((上一个) => ({ ...上一个, [页面字段表[键]]: 值 }) as 页面参数)
+    setPage((上一个) => ({ ...上一个, [页面字段表[键]]: 值 }) as 页面参数)
   }, [])
 
   const 重置全部 = useCallback(() => {
-    设置丝绸(默认丝绸)
-    设置页面(默认页面)
-    设置当前预设(预设标识表[0])
+    setSilk(默认丝绸)
+    setPage(默认页面)
+    setPreset(预设标识表[0])
   }, [])
 
   const 应用预设 = useCallback((name: string) => {
     const 预设 = 预设表[name as 预设标识]
     if (!预设) return
-    设置丝绸((上一个) => ({ ...上一个, ...预设.丝绸 }))
-    设置页面((上一个) => ({ ...上一个, ...预设.页面 }))
-    设置当前预设(name as 预设标识)
+    setSilk((上一个) => ({ ...上一个, ...预设.丝绸 }))
+    setPage((上一个) => ({ ...上一个, ...预设.页面 }))
+    setPreset(name as 预设标识)
   }, [])
 
   const 统一变量 = useMemo(
     () => ({
-      uSpeed: 丝绸.速度,
-      uWaveAmp: 丝绸.波浪振幅,
-      uWaveFreq: 丝绸.波浪频率,
-      uFabricScale: 丝绸.布料尺度,
-      uFabricIntensity: 丝绸.布料强度,
-      uSilkFreq1: 丝绸.丝绸频率一,
-      uSilkFreq2: 丝绸.丝绸频率二,
-      uHighlightColor: 丝绸.高光颜色,
-      uHighlightIntensity: 丝绸.高光强度,
-      uShadowIntensity: 丝绸.阴影强度,
-      uGamma: 丝绸.伽马,
-      uSoftness: 丝绸.柔和度,
-      uTintColor: 丝绸.色调颜色,
-      uTintIntensity: 丝绸.色调强度,
+      uSpeed: silk.速度,
+      uWaveAmp: silk.波浪振幅,
+      uWaveFreq: silk.波浪频率,
+      uFabricScale: silk.布料尺度,
+      uFabricIntensity: silk.布料强度,
+      uSilkFreq1: silk.丝绸频率一,
+      uSilkFreq2: silk.丝绸频率二,
+      uHighlightColor: silk.高光颜色,
+      uHighlightIntensity: silk.高光强度,
+      uShadowIntensity: silk.阴影强度,
+      uGamma: silk.伽马,
+      uSoftness: silk.柔和度,
+      uTintColor: silk.色调颜色,
+      uTintIntensity: silk.色调强度,
     }),
-    [丝绸]
+    [silk]
   )
 
   const 页面样式 = useMemo(
     () =>
       ({
-        '--color-text-primary': 页面.主文本,
-        '--color-text-secondary': 页面.次文本,
-        '--color-muted': 页面.次要文本,
-        '--color-surface': 页面.卡片背景,
-        '--color-border': 页面.边框,
-        '--color-primary': 页面.主色,
-        '--ctrl-text': 页面.主文本,
-        '--ctrl-muted': 页面.次要文本,
-        '--ctrl-border': 页面.边框,
-        '--ctrl-primary': 页面.主色,
-        '--ctrl-track': 页面.边框,
+        '--color-text-primary': page.主文本,
+        '--color-text-secondary': page.次文本,
+        '--color-muted': page.次要文本,
+        '--color-surface': page.卡片背景,
+        '--color-border': page.边框,
+        '--color-primary': page.主色,
+        '--ctrl-text': page.主文本,
+        '--ctrl-muted': page.次要文本,
+        '--ctrl-border': page.边框,
+        '--ctrl-primary': page.主色,
+        '--ctrl-track': page.边框,
       }) as React.CSSProperties,
-    [页面]
+    [page]
   )
 
   return (
@@ -447,10 +447,10 @@ export function SiChouCeShiYe() {
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: `linear-gradient(to bottom, ${页面.卡片背景}${Math.round(页面.遮罩不透明度 * 255)
+            background: `linear-gradient(to bottom, ${page.卡片背景}${Math.round(page.遮罩不透明度 * 255)
               .toString(16)
-              .padStart(2, '0')} 0%, transparent 30%, transparent 70%, ${页面.卡片背景}${Math.round(
-              页面.遮罩不透明度 * 255
+              .padStart(2, '0')} 0%, transparent 30%, transparent 70%, ${page.卡片背景}${Math.round(
+              page.遮罩不透明度 * 255
             )
               .toString(16)
               .padStart(2, '0')} 100%)`,
@@ -461,24 +461,24 @@ export function SiChouCeShiYe() {
       {}
       <header className="relative z-10 flex items-center justify-between px-6 py-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight" style={{ color: 页面.主文本 }}>
+          <h1 className="text-xl font-bold tracking-tight" style={{ color: page.主文本 }}>
             {t('skillTest.title')}
           </h1>
-          <p className="text-xs mt-0.5" style={{ color: 页面.次要文本 }}>
+          <p className="text-xs mt-0.5" style={{ color: page.次要文本 }}>
             {t('skillTest.subtitle')}
           </p>
         </div>
         <button
-          onClick={() => 设置面板打开(!面板打开)}
+          onClick={() => setPanelOpen(!panelOpen)}
           className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:scale-105"
           style={{
-            backgroundColor: `${页面.主色}15`,
-            color: 页面.主色,
-            border: `1px solid ${页面.主色}40`,
+            backgroundColor: `${page.主色}15`,
+            color: page.主色,
+            border: `1px solid ${page.主色}40`,
           }}
         >
-          {面板打开 ? <X size={16} /> : <Settings size={16} />}
-          {面板打开 ? t('skillTest.panelToggleCollapse') : t('skillTest.panelToggleExpand')}
+          {panelOpen ? <X size={16} /> : <Settings size={16} />}
+          {panelOpen ? t('skillTest.panelToggleCollapse') : t('skillTest.panelToggleExpand')}
         </button>
       </header>
 
@@ -487,45 +487,45 @@ export function SiChouCeShiYe() {
         <div
           className="max-w-lg w-full rounded-2xl p-8 backdrop-blur-md"
           style={{
-            backgroundColor: `${页面.卡片背景}${Math.round(页面.卡片不透明度 * 255)
+            backgroundColor: `${page.卡片背景}${Math.round(page.卡片不透明度 * 255)
               .toString(16)
               .padStart(2, '0')}`,
-            border: `1px solid ${页面.边框}`,
+            border: `1px solid ${page.边框}`,
           }}
         >
           <div className="flex items-center gap-3 mb-4">
             <span
               className="px-3 py-1 text-xs font-bold rounded-full"
-              style={{ backgroundColor: `${页面.主色}20`, color: 页面.主色 }}
+              style={{ backgroundColor: `${page.主色}20`, color: page.主色 }}
             >
               {t('skillTest.badge')}
             </span>
-            <span className="text-xs font-mono" style={{ color: 页面.次要文本 }}>
-              {填充(t('skillTest.presetLine'), { 名称: t(`skillTest.presets.${当前预设}` as never) })}
+            <span className="text-xs font-mono" style={{ color: page.次要文本 }}>
+              {填充(t('skillTest.presetLine'), { 名称: t(`skillTest.presets.${preset}` as never) })}
             </span>
           </div>
-          <h2 className="text-2xl font-bold mb-2" style={{ color: 页面.主文本 }}>
+          <h2 className="text-2xl font-bold mb-2" style={{ color: page.主文本 }}>
             {t('skillTest.heading')}
           </h2>
-          <p className="text-sm mb-6 leading-relaxed" style={{ color: 页面.次文本 }}>
+          <p className="text-sm mb-6 leading-relaxed" style={{ color: page.次文本 }}>
             {t('skillTest.desc')}
           </p>
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="flex items-center gap-2" style={{ color: 页面.次要文本 }}>
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 页面.主色 }} />
-              {填充(t('skillTest.live.speed'), { 值: 丝绸.速度.toFixed(2) })}
+            <div className="flex items-center gap-2" style={{ color: page.次要文本 }}>
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: page.主色 }} />
+              {填充(t('skillTest.live.speed'), { 值: silk.速度.toFixed(2) })}
             </div>
-            <div className="flex items-center gap-2" style={{ color: 页面.次要文本 }}>
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 页面.主色 }} />
-              {填充(t('skillTest.live.waveAmp'), { 值: 丝绸.波浪振幅.toFixed(3) })}
+            <div className="flex items-center gap-2" style={{ color: page.次要文本 }}>
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: page.主色 }} />
+              {填充(t('skillTest.live.waveAmp'), { 值: silk.波浪振幅.toFixed(3) })}
             </div>
-            <div className="flex items-center gap-2" style={{ color: 页面.次要文本 }}>
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 页面.主色 }} />
-              {填充(t('skillTest.live.fabric'), { 值: 丝绸.布料强度.toFixed(2) })}
+            <div className="flex items-center gap-2" style={{ color: page.次要文本 }}>
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: page.主色 }} />
+              {填充(t('skillTest.live.fabric'), { 值: silk.布料强度.toFixed(2) })}
             </div>
-            <div className="flex items-center gap-2" style={{ color: 页面.次要文本 }}>
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 页面.主色 }} />
-              {填充(t('skillTest.live.softness'), { 值: 丝绸.柔和度.toFixed(2) })}
+            <div className="flex items-center gap-2" style={{ color: page.次要文本 }}>
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: page.主色 }} />
+              {填充(t('skillTest.live.softness'), { 值: silk.柔和度.toFixed(2) })}
             </div>
           </div>
         </div>
@@ -533,28 +533,28 @@ export function SiChouCeShiYe() {
 
       {}
       <div className="relative z-10 text-center pb-6">
-        <p className="text-xs" style={{ color: 页面.次要文本 }}>
+        <p className="text-xs" style={{ color: page.次要文本 }}>
           {t('skillTest.hint')}
         </p>
       </div>
 
       {}
       <div
-        className={`fixed top-0 right-0 h-full z-50 transition-transform duration-300 ease-out ${面板打开 ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`fixed top-0 right-0 h-full z-50 transition-transform duration-300 ease-out ${panelOpen ? 'translate-x-0' : 'translate-x-full'}`}
         style={{
           width: '340px',
-          backgroundColor: `${页面.卡片背景}ee`,
+          backgroundColor: `${page.卡片背景}ee`,
           backdropFilter: 'blur(20px)',
-          borderLeft: `1px solid ${页面.边框}`,
+          borderLeft: `1px solid ${page.边框}`,
           boxShadow: '-8px 0 32px rgba(0,0,0,0.1)',
         }}
       >
         <div className="h-full flex flex-col">
           {}
-          <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: 页面.边框 }}>
+          <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: page.边框 }}>
             <div className="flex items-center gap-2">
-              <Settings size={16} style={{ color: 页面.主色 }} />
-              <span className="text-sm font-bold" style={{ color: 页面.主文本 }}>
+              <Settings size={16} style={{ color: page.主色 }} />
+              <span className="text-sm font-bold" style={{ color: page.主文本 }}>
                 {t('skillTest.panelTitle')}
               </span>
             </div>
@@ -562,16 +562,16 @@ export function SiChouCeShiYe() {
               <button
                 onClick={重置全部}
                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all hover:scale-105"
-                style={{ backgroundColor: `${页面.主色}15`, color: 页面.主色 }}
+                style={{ backgroundColor: `${page.主色}15`, color: page.主色 }}
                 title={t('skillTest.reset.title')}
               >
                 <RotateCcw size={12} />
                 {t('skillTest.reset.label')}
               </button>
               <button
-                onClick={() => 设置面板打开(false)}
+                onClick={() => setPanelOpen(false)}
                 className="p-1.5 rounded-md transition-all hover:scale-110"
-                style={{ color: 页面.次要文本 }}
+                style={{ color: page.次要文本 }}
               >
                 <X size={16} />
               </button>
@@ -579,8 +579,8 @@ export function SiChouCeShiYe() {
           </div>
 
           {}
-          <div className="px-5 py-3 border-b" style={{ borderColor: 页面.边框 }}>
-            <label className="text-xs font-bold uppercase tracking-wider block mb-2" style={{ color: 页面.主色 }}>
+          <div className="px-5 py-3 border-b" style={{ borderColor: page.边框 }}>
+            <label className="text-xs font-bold uppercase tracking-wider block mb-2" style={{ color: page.主色 }}>
               {t('skillTest.presetsTitle')}
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -590,9 +590,9 @@ export function SiChouCeShiYe() {
                   onClick={() => 应用预设(标识)}
                   className="px-2.5 py-1 rounded-md text-xs font-medium transition-all"
                   style={{
-                    backgroundColor: 当前预设 === 标识 ? 页面.主色 : `${页面.主色}10`,
-                    color: 当前预设 === 标识 ? 页面.卡片背景 : 页面.主色,
-                    border: `1px solid ${当前预设 === 标识 ? 页面.主色 : 页面.边框}`,
+                    backgroundColor: preset === 标识 ? page.主色 : `${page.主色}10`,
+                    color: preset === 标识 ? page.卡片背景 : page.主色,
+                    border: `1px solid ${preset === 标识 ? page.主色 : page.边框}`,
                   }}
                 >
                   {t(`skillTest.presets.${标识}` as never)}
@@ -607,7 +607,7 @@ export function SiChouCeShiYe() {
             <KongZhiFenQu title={t('skillTest.sections.silk')}>
               <HuaDongTiao
                 标签={t('skillTest.sliders.speed')}
-                value={丝绸.速度}
+                value={silk.速度}
                 min={0}
                 max={3}
                 step={0.05}
@@ -616,7 +616,7 @@ export function SiChouCeShiYe() {
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.waveAmp')}
-                value={丝绸.波浪振幅}
+                value={silk.波浪振幅}
                 min={0}
                 max={0.2}
                 step={0.005}
@@ -624,7 +624,7 @@ export function SiChouCeShiYe() {
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.waveFreq')}
-                value={丝绸.波浪频率}
+                value={silk.波浪频率}
                 min={0}
                 max={20}
                 step={0.5}
@@ -632,7 +632,7 @@ export function SiChouCeShiYe() {
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.silkFreq1')}
-                value={丝绸.丝绸频率一}
+                value={silk.丝绸频率一}
                 min={1}
                 max={15}
                 step={0.5}
@@ -640,7 +640,7 @@ export function SiChouCeShiYe() {
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.silkFreq2')}
-                value={丝绸.丝绸频率二}
+                value={silk.丝绸频率二}
                 min={4}
                 max={24}
                 step={0.5}
@@ -652,7 +652,7 @@ export function SiChouCeShiYe() {
             <KongZhiFenQu title={t('skillTest.sections.fabric')}>
               <HuaDongTiao
                 标签={t('skillTest.sliders.fabricScale')}
-                value={丝绸.布料尺度}
+                value={silk.布料尺度}
                 min={0.0001}
                 max={0.002}
                 step={0.00005}
@@ -660,7 +660,7 @@ export function SiChouCeShiYe() {
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.fabricIntensity')}
-                value={丝绸.布料强度}
+                value={silk.布料强度}
                 min={0}
                 max={1.5}
                 step={0.05}
@@ -672,12 +672,12 @@ export function SiChouCeShiYe() {
             <KongZhiFenQu title={t('skillTest.sections.color')}>
               <QuSeQi
                 标签={t('skillTest.sliders.highlightColor')}
-                value={分量转十六进制(丝绸.高光颜色)}
+                value={分量转十六进制(silk.高光颜色)}
                 onChange={(v) => 更新丝绸('highlightColor', 十六进制转分量(v))}
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.highlightIntensity')}
-                value={丝绸.高光强度}
+                value={silk.高光强度}
                 min={0}
                 max={2}
                 step={0.05}
@@ -685,7 +685,7 @@ export function SiChouCeShiYe() {
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.shadowIntensity')}
-                value={丝绸.阴影强度}
+                value={silk.阴影强度}
                 min={0}
                 max={2}
                 step={0.05}
@@ -693,31 +693,31 @@ export function SiChouCeShiYe() {
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.gammaR')}
-                value={丝绸.伽马[0]}
+                value={silk.伽马[0]}
                 min={0.1}
                 max={1}
                 step={0.01}
-                onChange={(v) => 更新丝绸('gamma', [v, 丝绸.伽马[1], 丝绸.伽马[2]])}
+                onChange={(v) => 更新丝绸('gamma', [v, silk.伽马[1], silk.伽马[2]])}
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.gammaG')}
-                value={丝绸.伽马[1]}
+                value={silk.伽马[1]}
                 min={0.1}
                 max={1}
                 step={0.01}
-                onChange={(v) => 更新丝绸('gamma', [丝绸.伽马[0], v, 丝绸.伽马[2]])}
+                onChange={(v) => 更新丝绸('gamma', [silk.伽马[0], v, silk.伽马[2]])}
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.gammaB')}
-                value={丝绸.伽马[2]}
+                value={silk.伽马[2]}
                 min={0.1}
                 max={1}
                 step={0.01}
-                onChange={(v) => 更新丝绸('gamma', [丝绸.伽马[0], 丝绸.伽马[1], v])}
+                onChange={(v) => 更新丝绸('gamma', [silk.伽马[0], silk.伽马[1], v])}
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.softness')}
-                value={丝绸.柔和度}
+                value={silk.柔和度}
                 min={0.3}
                 max={1}
                 step={0.02}
@@ -725,12 +725,12 @@ export function SiChouCeShiYe() {
               />
               <QuSeQi
                 标签={t('skillTest.sliders.tintColor')}
-                value={分量转十六进制(丝绸.色调颜色)}
+                value={分量转十六进制(silk.色调颜色)}
                 onChange={(v) => 更新丝绸('tintColor', 十六进制转分量(v))}
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.tintIntensity')}
-                value={丝绸.色调强度}
+                value={silk.色调强度}
                 min={0}
                 max={1}
                 step={0.02}
@@ -742,27 +742,27 @@ export function SiChouCeShiYe() {
             <KongZhiFenQu title={t('skillTest.sections.page')} 默认展开={false}>
               <QuSeQi
                 标签={t('skillTest.sliders.textPrimary')}
-                value={页面.主文本}
+                value={page.主文本}
                 onChange={(v) => 更新页面('textPrimary', v)}
               />
               <QuSeQi
                 标签={t('skillTest.sliders.textSecondary')}
-                value={页面.次文本}
+                value={page.次文本}
                 onChange={(v) => 更新页面('textSecondary', v)}
               />
               <QuSeQi
                 标签={t('skillTest.sliders.muted')}
-                value={页面.次要文本}
+                value={page.次要文本}
                 onChange={(v) => 更新页面('muted', v)}
               />
               <QuSeQi
                 标签={t('skillTest.sliders.cardBg')}
-                value={页面.卡片背景}
+                value={page.卡片背景}
                 onChange={(v) => 更新页面('cardBg', v)}
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.cardOpacity')}
-                value={页面.卡片不透明度}
+                value={page.卡片不透明度}
                 min={0.3}
                 max={1}
                 step={0.05}
@@ -770,12 +770,12 @@ export function SiChouCeShiYe() {
               />
               <QuSeQi
                 标签={t('skillTest.sliders.primary')}
-                value={页面.主色}
+                value={page.主色}
                 onChange={(v) => 更新页面('primary', v)}
               />
               <HuaDongTiao
                 标签={t('skillTest.sliders.overlayOpacity')}
-                value={页面.遮罩不透明度}
+                value={page.遮罩不透明度}
                 min={0}
                 max={0.8}
                 step={0.05}
@@ -785,8 +785,8 @@ export function SiChouCeShiYe() {
           </div>
 
           {}
-          <div className="px-5 py-3 border-t text-center" style={{ borderColor: 页面.边框 }}>
-            <p className="text-xs" style={{ color: 页面.次要文本 }}>
+          <div className="px-5 py-3 border-t text-center" style={{ borderColor: page.边框 }}>
+            <p className="text-xs" style={{ color: page.次要文本 }}>
               {填充(t('skillTest.footer'), {
                 数量: Object.keys(默认丝绸).length + Object.keys(默认页面).length,
               })}
@@ -796,10 +796,10 @@ export function SiChouCeShiYe() {
       </div>
 
       {}
-      {面板打开 && (
+      {panelOpen && (
         <div
           className="fixed inset-0 z-40 md:hidden"
-          onClick={() => 设置面板打开(false)}
+          onClick={() => setPanelOpen(false)}
           style={{ backgroundColor: 'rgba(0,0,0,0.3)' }}
         />
       )}

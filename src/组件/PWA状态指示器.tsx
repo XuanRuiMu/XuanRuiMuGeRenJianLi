@@ -16,14 +16,14 @@ export function PWAZhuangTaiZhiShiQi(): ReactNode {
   const 设置离线就绪 = useYingYongZhuangTai((状态) => 状态.设置离线就绪)
   const 设置缓存告警 = useYingYongZhuangTai((状态) => 状态.设置缓存配额警告)
 
-  const [显示离线就绪, 设置显示离线就绪] = useState(false)
-  const [显示配额警告, 设置显示配额警告] = useState(false)
+  const [showOfflineReady, setShowOfflineReady] = useState(false)
+  const [showQuotaWarning, setShowQuotaWarning] = useState(false)
 
   useEffect(() => {
     if (离线就绪) {
-      queueMicrotask(() => 设置显示离线就绪(true))
+      queueMicrotask(() => setShowOfflineReady(true))
       const 定时器 = window.setTimeout(() => {
-        设置显示离线就绪(false)
+        setShowOfflineReady(false)
         设置离线就绪(false)
       }, 4000)
       return () => window.clearTimeout(定时器)
@@ -32,9 +32,9 @@ export function PWAZhuangTaiZhiShiQi(): ReactNode {
 
   useEffect(() => {
     if (缓存配额警告) {
-      queueMicrotask(() => 设置显示配额警告(true))
+      queueMicrotask(() => setShowQuotaWarning(true))
       const 定时器 = window.setTimeout(() => {
-        设置显示配额警告(false)
+        setShowQuotaWarning(false)
         设置缓存告警(false)
       }, 6000)
       return () => window.clearTimeout(定时器)
@@ -92,7 +92,7 @@ export function PWAZhuangTaiZhiShiQi(): ReactNode {
         </div>
       )}
 
-      {显示离线就绪 && (
+      {showOfflineReady && (
         <div
           className="fixed bottom-6 left-6 z-[60] flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-medium text-white/90 backdrop-blur-xl"
           style={{
@@ -106,7 +106,7 @@ export function PWAZhuangTaiZhiShiQi(): ReactNode {
         </div>
       )}
 
-      {显示配额警告 && (
+      {showQuotaWarning && (
         <div
           className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-medium text-white/90 backdrop-blur-xl"
           style={{

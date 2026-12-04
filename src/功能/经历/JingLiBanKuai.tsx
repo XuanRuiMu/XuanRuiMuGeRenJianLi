@@ -21,11 +21,11 @@ const 成就渐变表 = ['text-gradient-blue', 'text-gradient-green', 'text-grad
 
 function useShiJianXianJinDu(ref: React.RefObject<HTMLElement | null>, 数量: number): number {
   const 偏好减少动画 = useJianShaoDongHua()
-  const [进度, 设置进度] = useState(偏好减少动画 ? 1 : 0)
+  const [progress, setProgress] = useState(偏好减少动画 ? 1 : 0)
 
   useEffect(() => {
     if (偏好减少动画 || !ref.current) {
-      设置进度(1)
+      setProgress(1)
       return
     }
 
@@ -44,7 +44,7 @@ function useShiJianXianJinDu(ref: React.RefObject<HTMLElement | null>, 数量: n
       if (Math.abs(比例 - 上次进度) > 0.005) {
         上次进度 = 比例
         元素.style.setProperty(时间线进度变量, String(比例))
-        设置进度(比例)
+        setProgress(比例)
       }
 
       for (const 节点 of 节点表) {
@@ -73,7 +73,7 @@ function useShiJianXianJinDu(ref: React.RefObject<HTMLElement | null>, 数量: n
     }
   }, [偏好减少动画, ref, 数量])
 
-  return 进度
+  return progress
 }
 
 function useShiJianXianTiaoMu(数量: number) {
@@ -82,28 +82,25 @@ function useShiJianXianTiaoMu(数量: number) {
   useEffect(() => {
     if (偏好减少动画) return
 
-    const 观察器表: IntersectionObserver[] = []
+    const 元素表 = Array.from({ length: 数量 }, (_, 序号) =>
+      document.querySelector(`[data-timeline-index="${序号}"]`)
+    ).filter((元素) => 元素 !== null)
+    if (元素表.length === 0) return
 
-    for (let 下标 = 0; 下标 < 数量; 下标++) {
-      const 元素 = document.querySelector(`[data-timeline-index="${下标}"]`)
-      if (!元素) continue
+    const 观察器 = new IntersectionObserver(
+      (条目表) => {
+        for (const 条目 of 条目表) {
+          if (!条目.isIntersecting) continue
+          ;(条目.target as Element).classList.add('is-visible')
+          观察器.unobserve(条目.target)
+        }
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -10% 0px' }
+    )
 
-      const 观察器 = new IntersectionObserver(
-        ([条目]) => {
-          if (条目.isIntersecting) {
-            元素.classList.add('is-visible')
-            观察器.disconnect()
-          }
-        },
-        { threshold: 0.15, rootMargin: '0px 0px -10% 0px' }
-      )
-      观察器.observe(元素)
-      观察器表.push(观察器)
-    }
+    for (const 元素 of 元素表) 观察器.observe(元素)
 
-    return () => {
-      for (const 观察器 of 观察器表) 观察器.disconnect()
-    }
+    return () => 观察器.disconnect()
   }, [数量, 偏好减少动画])
 }
 
@@ -114,17 +111,17 @@ interface 经历卡片属性 {
 }
 
 function JingLiKaPian({ 条目, 是否偶数, 减少动画 }: 经历卡片属性) {
-  const 外层引用 = useRef<HTMLDivElement>(null)
-  const 动画帧引用 = useRef(0)
+  const outerRef = useRef<HTMLDivElement>(null)
+  const animationFrameRef = useRef(0)
 
-  const [在视口内, 设置在视口内] = useState(false)
+  const [inView, setInView] = useState(false)
   useEffect(() => {
-    const 元素 = 外层引用.current
+    const 元素 = outerRef.current
     if (!元素) return
     const 观察器 = new IntersectionObserver(
       ([条目]) => {
         if (条目.isIntersecting) {
-          设置在视口内(true)
+          setInView(true)
           观察器.disconnect()
         }
       },
@@ -132,13 +129,13 @@ function JingLiKaPian({ 条目, 是否偶数, 减少动画 }: 经历卡片属性
     )
     观察器.observe(元素)
     return () => 观察器.disconnect()
-  }, [外层引用])
+  }, [outerRef])
 
   const 倾斜可用 = !减少动画
 
   useEffect(() => {
     if (!倾斜可用) return
-    const 外层 = 外层引用.current
+    const 外层 = outerRef.current
     if (!外层) return
     const 当前 = { x: 0.5, y: 0.5 }
     const 目标 = { x: 0.5, y: 0.5 }
@@ -167,15 +164,15 @@ function JingLiKaPian({ 条目, 是否偶数, 减少动画 }: 经历卡片属性
       应用()
       const 静止 = Math.abs(目标.x - 0.5) < 0.001 && Math.abs(目标.y - 0.5) < 0.001
       if (悬停中 || !静止) {
-        动画帧引用.current = requestAnimationFrame(推进)
+        animationFrameRef.current = requestAnimationFrame(推进)
       } else {
         外层.style.transform = ''
-        动画帧引用.current = 0
+        animationFrameRef.current = 0
       }
     }
     const 启动 = () => {
-      if (动画帧引用.current) return
-      动画帧引用.current = requestAnimationFrame(推进)
+      if (animationFrameRef.current) return
+      animationFrameRef.current = requestAnimationFrame(推进)
     }
     const 由指针同步 = (水平: number, 垂直: number, 是否按压 = 按压中) => {
       const 矩形 = 外层.getBoundingClientRect()
@@ -252,8 +249,8 @@ function JingLiKaPian({ 条目, 是否偶数, 减少动画 }: 经历卡片属性
       window.removeEventListener('scroll', 视口变化, { capture: true })
       window.removeEventListener('resize', 视口变化)
       window.removeEventListener('wheel', 视口变化)
-      if (动画帧引用.current) cancelAnimationFrame(动画帧引用.current)
-      动画帧引用.current = 0
+      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current)
+      animationFrameRef.current = 0
       外层.style.transform = ''
     }
   }, [倾斜可用])
@@ -261,7 +258,7 @@ function JingLiKaPian({ 条目, 是否偶数, 减少动画 }: 经历卡片属性
   const { 显示: 周期显示 } = useShuZiGunDong({
     值: t(条目.周期键),
     启用: !减少动画,
-    开始: 在视口内,
+    开始: inView,
   })
 
   const 图标配置 = 经历图标表[条目.id] ?? 经历图标表.mcserver
@@ -269,7 +266,7 @@ function JingLiKaPian({ 条目, 是否偶数, 减少动画 }: 经历卡片属性
 
   return (
     <div
-      ref={外层引用}
+      ref={outerRef}
       data-experience-card={条目.id}
       data-tilt-outer="true"
       tabIndex={0}
@@ -345,9 +342,9 @@ function JingLiKaPian({ 条目, 是否偶数, 减少动画 }: 经历卡片属性
 }
 
 export function JingLiBanKuai() {
-  const 时间线引用 = useRef<HTMLOListElement>(null)
+  const timelineRef = useRef<HTMLOListElement>(null)
   const 偏好减少动画 = useJianShaoDongHua()
-  useShiJianXianJinDu(时间线引用, 经历表.length)
+  useShiJianXianJinDu(timelineRef, 经历表.length)
   useShiJianXianTiaoMu(经历表.length)
 
   const 处理时间线按键 = (事件: React.KeyboardEvent<HTMLOListElement>) => {
@@ -366,7 +363,7 @@ export function JingLiBanKuai() {
   return (
     <BanKuai id="experience" title={t('experience.title')}>
       <ol
-        ref={时间线引用}
+        ref={timelineRef}
         className="timeline relative mx-auto max-w-5xl list-none py-4 md:py-8"
         aria-label={t('experience.timelineLabel')}
         onKeyDown={处理时间线按键}

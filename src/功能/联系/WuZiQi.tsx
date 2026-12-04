@@ -20,6 +20,10 @@ const 方向表: 坐标[] = [
   [1, -1],
 ]
 
+const 网格坐标表 = Array.from({ length: 尺寸 }, (_, 序号) => 序号)
+
+const 棋盘坐标表: 坐标[] = 网格坐标表.flatMap((行) => 网格坐标表.map((列) => [行, 列] as 坐标))
+
 const 星位表: 坐标[] = [
   [7, 7],
   [3, 3],
@@ -40,11 +44,11 @@ function QiPanWangGe() {
       className="pointer-events-none absolute inset-0 h-full w-full"
       aria-hidden="true"
     >
-      {Array.from({ length: 尺寸 }).map((_, i) => (
-        <line key={`v${i}`} x1={i} y1={0} x2={i} y2={14} stroke="var(--color-board-line)" strokeWidth={0.03} />
+      {网格坐标表.map((坐标) => (
+        <line key={`v${坐标}`} x1={坐标} y1={0} x2={坐标} y2={14} stroke="var(--color-board-line)" strokeWidth={0.03} />
       ))}
-      {Array.from({ length: 尺寸 }).map((_, i) => (
-        <line key={`h${i}`} x1={0} y1={i} x2={14} y2={i} stroke="var(--color-board-line)" strokeWidth={0.03} />
+      {网格坐标表.map((坐标) => (
+        <line key={`h${坐标}`} x1={0} y1={坐标} x2={14} y2={坐标} stroke="var(--color-board-line)" strokeWidth={0.03} />
       ))}
       {星位表.map(([r, c]) => (
         <circle key={`s${r}${c}`} cx={c} cy={r} r={0.13} fill="var(--color-board-star)" />
@@ -151,103 +155,103 @@ function 获取获胜连线(棋盘: 棋盘结构, r: number, c: number, 玩家: 
 }
 
 export function WuZiQi() {
-  const [mode, 设置模式] = useState<对局模式>('pve')
-  const [棋盘, 设置棋盘] = useState<棋盘结构>(创建棋盘)
-  const [回合, 设置回合] = useState<棋子>(黑子)
-  const [获胜者, 设置获胜者] = useState<棋子 | null>(null)
-  const [最后落子, 设置最后落子] = useState<坐标 | null>(null)
-  const [获胜连线, 设置获胜连线] = useState<坐标[]>([])
-  const [思考中, 设置思考中] = useState(false)
-  const [翻转中, 设置翻转中] = useState(false)
-  const 翻转清除定时器引用 = useRef<number | undefined>(undefined)
+  const [mode, setMode] = useState<对局模式>('pve')
+  const [board, setBoard] = useState<棋盘结构>(创建棋盘)
+  const [turn, setTurn] = useState<棋子>(黑子)
+  const [winner, setWinner] = useState<棋子 | null>(null)
+  const [lastMove, setLastMove] = useState<坐标 | null>(null)
+  const [winningLine, setWinningLine] = useState<坐标[]>([])
+  const [thinking, setThinking] = useState(false)
+  const [flipping, setFlipping] = useState(false)
+  const flipTimerRef = useRef<number | undefined>(undefined)
 
-  useEffect(() => () => window.clearTimeout(翻转清除定时器引用.current), [])
+  useEffect(() => () => window.clearTimeout(flipTimerRef.current), [])
 
   const 电脑落子 = useCallback((下一个: 棋盘结构) => {
     const [r, c] = 寻找最佳落子(下一个, 白子, 黑子)
     const 之后 = 下一个.map((行) => 行.slice())
     之后[r][c] = 白子
     播放落子音效(白子)
-    设置棋盘(之后)
-    设置最后落子([r, c])
+    setBoard(之后)
+    setLastMove([r, c])
     const 行 = 获取获胜连线(之后, r, c, 白子)
     if (行) {
-      设置获胜者(白子)
-      设置获胜连线(行)
+      setWinner(白子)
+      setWinningLine(行)
     } else {
-      设置回合(黑子)
+      setTurn(黑子)
     }
-    设置思考中(false)
+    setThinking(false)
   }, [])
 
   const 处理落子 = useCallback(
     (r: number, c: number) => {
-      if (获胜者 || 棋盘[r][c] !== 空位) return
+      if (winner || board[r][c] !== 空位) return
 
-      if (mode === 'pve' && 回合 !== 黑子) return
-      const 下一个 = 棋盘.map((行) => 行.slice())
-      下一个[r][c] = 回合
-      播放落子音效(回合)
-      设置棋盘(下一个)
-      设置最后落子([r, c])
-      const 行 = 获取获胜连线(下一个, r, c, 回合)
+      if (mode === 'pve' && turn !== 黑子) return
+      const 下一个 = board.map((行) => 行.slice())
+      下一个[r][c] = turn
+      播放落子音效(turn)
+      setBoard(下一个)
+      setLastMove([r, c])
+      const 行 = 获取获胜连线(下一个, r, c, turn)
       if (行) {
-        设置获胜者(回合)
-        设置获胜连线(行)
-        设置思考中(false)
+        setWinner(turn)
+        setWinningLine(行)
+        setThinking(false)
         return
       }
       if (mode === 'pve') {
-        设置回合(白子)
-        设置思考中(true)
+        setTurn(白子)
+        setThinking(true)
         window.setTimeout(() => 电脑落子(下一个), 240)
       } else {
-        设置回合(回合 === 黑子 ? 白子 : 黑子)
+        setTurn(turn === 黑子 ? 白子 : 黑子)
       }
     },
-    [棋盘, 回合, 获胜者, mode, 电脑落子]
+    [board, turn, winner, mode, 电脑落子]
   )
 
   const 清空棋盘 = useCallback(() => {
-    设置棋盘(创建棋盘())
-    设置回合(黑子)
-    设置获胜者(null)
-    设置最后落子(null)
-    设置获胜连线([])
-    设置思考中(false)
+    setBoard(创建棋盘())
+    setTurn(黑子)
+    setWinner(null)
+    setLastMove(null)
+    setWinningLine([])
+    setThinking(false)
   }, [])
 
   const 重置 = useCallback(() => {
-    if (翻转中) return
+    if (flipping) return
     const 归约 = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (归约) {
       清空棋盘()
       return
     }
-    设置翻转中(true)
-    window.clearTimeout(翻转清除定时器引用.current)
-    翻转清除定时器引用.current = window.setTimeout(清空棋盘, 400)
-  }, [翻转中, 清空棋盘])
+    setFlipping(true)
+    window.clearTimeout(flipTimerRef.current)
+    flipTimerRef.current = window.setTimeout(清空棋盘, 400)
+  }, [flipping, 清空棋盘])
 
   const 切换模式 = useCallback((下一个: 对局模式) => {
-    设置模式(下一个)
+    setMode(下一个)
 
-    设置棋盘(创建棋盘())
-    设置回合(黑子)
-    设置获胜者(null)
-    设置最后落子(null)
-    设置获胜连线([])
-    设置思考中(false)
+    setBoard(创建棋盘())
+    setTurn(黑子)
+    setWinner(null)
+    setLastMove(null)
+    setWinningLine([])
+    setThinking(false)
   }, [])
 
   const 状态 = useMemo(() => {
-    if (获胜者 === 黑子) return mode === 'pve' ? t('contact.gomoku.winBlack') : t('contact.gomoku.winBlackPvp')
-    if (获胜者 === 白子) return mode === 'pve' ? t('contact.gomoku.winWhitePve') : t('contact.gomoku.winWhitePvp')
-    if (mode === 'pve') return 思考中 ? t('contact.gomoku.aiThinking') : t('contact.gomoku.yourTurn')
-    return 回合 === 黑子 ? t('contact.gomoku.blackTurn') : t('contact.gomoku.whiteTurn')
-  }, [获胜者, 回合, mode, 思考中])
+    if (winner === 黑子) return mode === 'pve' ? t('contact.gomoku.winBlack') : t('contact.gomoku.winBlackPvp')
+    if (winner === 白子) return mode === 'pve' ? t('contact.gomoku.winWhitePve') : t('contact.gomoku.winWhitePvp')
+    if (mode === 'pve') return thinking ? t('contact.gomoku.aiThinking') : t('contact.gomoku.yourTurn')
+    return turn === 黑子 ? t('contact.gomoku.blackTurn') : t('contact.gomoku.whiteTurn')
+  }, [winner, turn, mode, thinking])
 
-  const 获胜 = (r: number, c: number) => 获胜连线.some(([wr, wc]) => wr === r && wc === c)
+  const 获胜 = (r: number, c: number) => winningLine.some(([wr, wc]) => wr === r && wc === c)
 
   return (
     <div className="flex w-full max-w-[340px] flex-col items-center gap-3">
@@ -306,10 +310,10 @@ export function WuZiQi() {
       >
         {}
         <div
-          className={合并类名('gomoku-flip', 翻转中 && 'is-flipping')}
+          className={合并类名('gomoku-flip', flipping && 'is-flipping')}
           onAnimationEnd={(事件) => {
-            if (翻转中 && 事件.target === 事件.currentTarget) {
-              设置翻转中(false)
+            if (flipping && 事件.target === 事件.currentTarget) {
+              setFlipping(false)
             }
           }}
         >
@@ -319,48 +323,47 @@ export function WuZiQi() {
               <QiPanWangGe />
 
               {}
-              {棋盘.map((行, r) =>
-                行.map((格, c) => {
-                  const 是最后 = 最后落子?.[0] === r && 最后落子?.[1] === c
-                  const 是否获胜 = 获胜(r, c)
-                  return (
-                    <button
-                      key={`${r}-${c}`}
-                      type="button"
-                      onClick={() => 处理落子(r, c)}
-                      disabled={获胜者 !== null}
-                      aria-label={填充(t('contact.gomoku.cell'), {
-                        行: r + 1,
-                        列: c + 1,
-                        棋子:
-                          格 === 黑子
-                            ? t('contact.gomoku.cellBlack')
-                            : 格 === 白子
-                              ? t('contact.gomoku.cellWhite')
-                              : t('contact.gomoku.cellEmpty'),
-                      })}
-                      className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full hover:bg-surface/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/50"
-                      style={{
-                        left: `${(c / 14) * 100}%`,
-                        top: `${(r / 14) * 100}%`,
-                        width: `${100 / 15}%`,
-                        height: `${100 / 15}%`,
-                      }}
-                    >
-                      {格 !== 空位 && (
-                        <span
-                          className={合并类名(
-                            'gomoku-stone',
-                            格 === 黑子 ? 'gomoku-stone--black' : 'gomoku-stone--white',
-                            是最后 && 'gomoku-stone--last',
-                            是否获胜 && 'gomoku-stone--win'
-                          )}
-                        />
-                      )}
-                    </button>
-                  )
-                })
-              )}
+              {棋盘坐标表.map(([行, 列]) => {
+                const 格 = board[行][列]
+                const 是最后 = lastMove?.[0] === 行 && lastMove?.[1] === 列
+                const 是否获胜 = 获胜(行, 列)
+                return (
+                  <button
+                    key={`${行}-${列}`}
+                    type="button"
+                    onClick={() => 处理落子(行, 列)}
+                    disabled={winner !== null}
+                    aria-label={填充(t('contact.gomoku.cell'), {
+                      行: 行 + 1,
+                      列: 列 + 1,
+                      棋子:
+                        格 === 黑子
+                          ? t('contact.gomoku.cellBlack')
+                          : 格 === 白子
+                            ? t('contact.gomoku.cellWhite')
+                            : t('contact.gomoku.cellEmpty'),
+                    })}
+                    className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full hover:bg-surface/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/50"
+                    style={{
+                      left: `${(列 / 14) * 100}%`,
+                      top: `${(行 / 14) * 100}%`,
+                      width: `${100 / 15}%`,
+                      height: `${100 / 15}%`,
+                    }}
+                  >
+                    {格 !== 空位 && (
+                      <span
+                        className={合并类名(
+                          'gomoku-stone',
+                          格 === 黑子 ? 'gomoku-stone--black' : 'gomoku-stone--white',
+                          是最后 && 'gomoku-stone--last',
+                          是否获胜 && 'gomoku-stone--win'
+                        )}
+                      />
+                    )}
+                  </button>
+                )
+              })}
             </div>
           </div>
           {}

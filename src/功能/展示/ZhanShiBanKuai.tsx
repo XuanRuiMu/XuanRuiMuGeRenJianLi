@@ -62,10 +62,10 @@ function ZhanShiChanPinKaPian({ 卡片, 下标, 减少动画, 控制 }: 展示�
   const 霓虹阴影 = 霓虹阴影表[下标 % 霓虹阴影表.length]
   const 图标颜色 = 图标颜色表[下标 % 图标颜色表.length]
   const TuBiaoZuJian = 卡片图标表[卡片.id] ?? Shapes
-  const 卡片引用 = useRef<HTMLDivElement>(null)
+  const cardRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
-    const 元素 = 卡片引用.current
+    const 元素 = cardRef.current
     if (!元素 || !控制 || 减少动画) return
     const 指针进入 = () => 控制.悬停集合.add(元素)
     const 指针离开 = () => 控制.悬停集合.delete(元素)
@@ -79,19 +79,19 @@ function ZhanShiChanPinKaPian({ 卡片, 下标, 减少动画, 控制 }: 展示�
   }, [控制, 减少动画])
 
   const 有配图 = Boolean(卡片.图片)
-  const [显示配图, 设置显示配图] = useState(false)
+  const [showImage, setShowImage] = useState(false)
 
   useEffect(() => {
-    const 元素 = 卡片引用.current
+    const 元素 = cardRef.current
     if (!元素 || !有配图) return
     if (typeof IntersectionObserver === 'undefined') {
-      queueMicrotask(() => 设置显示配图(true))
+      queueMicrotask(() => setShowImage(true))
       return
     }
     const 观察器 = new IntersectionObserver(
       (条目表) => {
         if (条目表.some((条目) => 条目.isIntersecting)) {
-          设置显示配图(true)
+          setShowImage(true)
           观察器.disconnect()
         }
       },
@@ -105,7 +105,7 @@ function ZhanShiChanPinKaPian({ 卡片, 下标, 减少动画, 控制 }: 展示�
     <div
       className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl bg-black p-5 md:p-6"
       style={
-        显示配图
+        showImage
           ? {
               backgroundImage: `url(${卡片.图片})`,
               backgroundSize: 'cover',
@@ -132,7 +132,7 @@ function ZhanShiChanPinKaPian({ 卡片, 下标, 减少动画, 控制 }: 展示�
 
   return (
     <div
-      ref={卡片引用}
+      ref={cardRef}
       className="group/card relative h-32 w-[11rem] shrink-0 md:h-[26.75rem] md:w-[22rem] lg:h-96 lg:w-[30rem]"
     >
       <span aria-hidden="true" className="absolute inset-x-0 -bottom-6 h-6" />
@@ -165,7 +165,7 @@ function useZidongPaomadeng(选项: { 控制: 跑马灯控制; 方向: 1 | -1; �
   const 周期Ref = useRef(0)
   const 位移Ref = useRef(0)
   const 速度Ref = useRef(0)
-  const [份数, 设置份数] = useState(最小份数)
+  const [copies, setCopies] = useState(最小份数)
 
   useLayoutEffect(() => {
     if (减少动画) {
@@ -182,7 +182,7 @@ function useZidongPaomadeng(选项: { 控制: 跑马灯控制; 方向: 1 | -1; �
       const 轨道元素 = 轨道Ref.current
       const 视口元素 = 轨道元素?.parentElement
       const 视口宽 = 视口元素?.clientWidth || window.innerWidth || document.documentElement.clientWidth || 0
-      设置份数((旧份数) => {
+      setCopies((旧份数) => {
         const 目标份数 = 计算份数(视口宽, 组宽)
         return 旧份数 === 目标份数 ? 旧份数 : 目标份数
       })
@@ -233,7 +233,7 @@ function useZidongPaomadeng(选项: { 控制: 跑马灯控制; 方向: 1 | -1; �
     }
   }, [控制, 方向, 基准速度, 减少动画])
 
-  return { 轨道Ref, 组Ref, 份数 }
+  return { 轨道Ref, 组Ref, copies }
 }
 
 interface 展示跑马灯行属性 {
@@ -246,12 +246,14 @@ interface 展示跑马灯行属性 {
 }
 
 function ZhanShiPaoMaDengHang({ 行, 行号, 方向, 基准速度, 减少动画, 控制 }: 展示跑马灯行属性) {
-  const { 轨道Ref, 组Ref, 份数 } = useZidongPaomadeng({
+  const { 轨道Ref, 组Ref, copies } = useZidongPaomadeng({
     控制,
     方向,
     基准速度,
     减少动画,
   })
+
+  const 份键表 = Array.from({ length: copies }, (_, 序号) => `份-${序号 + 1}`)
 
   return (
     <div className="mb-20">
@@ -259,9 +261,9 @@ function ZhanShiPaoMaDengHang({ 行, 行号, 方向, 基准速度, 减少动画,
         &nbsp;
       </span>
       <div ref={轨道Ref} className="showcase-marquee flex">
-        {Array.from({ length: 份数 }).map((_, 组) => (
+        {份键表.map((份键, 组) => (
           <div
-            key={组}
+            key={份键}
             ref={组 === 0 ? 组Ref : undefined}
             className="flex shrink-0 gap-20 pr-20"
             inert={组 > 0}
@@ -269,7 +271,7 @@ function ZhanShiPaoMaDengHang({ 行, 行号, 方向, 基准速度, 减少动画,
           >
             {行.卡片表.map((卡片, 卡片下标) => (
               <ZhanShiChanPinKaPian
-                key={`${卡片.id}-${组}`}
+                key={`${卡片.id}-${份键}`}
                 卡片={卡片}
                 下标={行号 * 5 + 卡片下标}
                 减少动画={减少动画}
@@ -299,7 +301,7 @@ function 渲染副标题(副标题: string) {
   return (
     <>
       {前缀段.map((段, 序号) => (
-        <span key={序号}>
+        <span key={段}>
           <span className={副标题渐变类[序号 % 副标题渐变类.length]}>{段}</span>
           {序号 < 前缀段.length - 1 ? 副标题前缀分隔符 : ''}
         </span>

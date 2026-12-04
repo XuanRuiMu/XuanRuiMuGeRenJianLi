@@ -46,7 +46,8 @@ describe('RoleTicker 组件渲染', () => {
 
   it('打字过程中已显字符颜色不随进度变化（组件级）', async () => {
     vi.resetModules()
-    vi.doMock('../../钩子/useJianShaoDongHua', () => ({ useJianShaoDongHua: () => false }))
+    const 关闭减少动画 = () => false
+    vi.doMock('../../钩子/useJianShaoDongHua', () => ({ useJianShaoDongHua: 关闭减少动画 }))
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {
       const { JiaSeLunBo: 动态组件 } = await import('./JiaSeLunBo')

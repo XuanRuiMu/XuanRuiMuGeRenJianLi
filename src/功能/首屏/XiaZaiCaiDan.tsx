@@ -21,52 +21,52 @@ const 菜单项表 = [
 ] as const
 
 export function XiaZaiCaiDan() {
-  const [展开, 设置展开] = useState(false)
-  const [高亮, 设置高亮] = useState(0)
-  const 容器引用 = useRef<HTMLDivElement | null>(null)
-  const 箭头引用 = useRef<HTMLButtonElement | null>(null)
-  const 项引用表 = useRef<Array<HTMLButtonElement | null>>([])
-  const 待聚焦索引 = useRef(0)
+  const [open, setOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const menuItemElementsRef = useRef<Array<HTMLButtonElement | null>>([])
+  const pendingFocusRef = useRef(0)
 
   const 关闭 = useCallback((回到箭头: boolean) => {
-    设置展开(false)
-    if (回到箭头) 箭头引用.current?.focus()
+    setOpen(false)
+    if (回到箭头) triggerRef.current?.focus()
   }, [])
 
   const 聚焦项 = useCallback((索引: number) => {
-    项引用表.current[索引]?.focus()
+    menuItemElementsRef.current[索引]?.focus()
   }, [])
 
   const 打开 = (索引: number) => {
-    待聚焦索引.current = 索引
-    设置高亮(索引)
-    设置展开(true)
+    pendingFocusRef.current = 索引
+    setActiveIndex(索引)
+    setOpen(true)
   }
 
   useEffect(() => {
-    if (!展开) return
-    const 索引 = 待聚焦索引.current
-    待聚焦索引.current = 0
+    if (!open) return
+    const 索引 = pendingFocusRef.current
+    pendingFocusRef.current = 0
     聚焦项(索引)
-  }, [展开, 聚焦项])
+  }, [open, 聚焦项])
 
   useEffect(() => {
-    if (!展开) return
+    if (!open) return
     const 指针按下 = (事件: PointerEvent) => {
-      if (!容器引用.current?.contains(事件.target as Node)) 设置展开(false)
+      if (!containerRef.current?.contains(事件.target as Node)) setOpen(false)
     }
     document.addEventListener('pointerdown', 指针按下)
     return () => document.removeEventListener('pointerdown', 指针按下)
-  }, [展开])
+  }, [open])
 
   const 移动 = (索引: number) => {
-    设置高亮(索引)
+    setActiveIndex(索引)
     聚焦项(索引)
   }
 
   const 菜单按键 = (事件: React.KeyboardEvent<HTMLDivElement>) => {
     const 项数 = 菜单项表.length
-    if (!展开) {
+    if (!open) {
       if (事件.key === 'ArrowDown') {
         事件.preventDefault()
         打开(0)
@@ -81,10 +81,10 @@ export function XiaZaiCaiDan() {
       关闭(true)
     } else if (事件.key === 'ArrowDown') {
       事件.preventDefault()
-      移动((高亮 + 1) % 项数)
+      移动((activeIndex + 1) % 项数)
     } else if (事件.key === 'ArrowUp') {
       事件.preventDefault()
-      移动((高亮 - 1 + 项数) % 项数)
+      移动((activeIndex - 1 + 项数) % 项数)
     } else if (事件.key === 'Home') {
       事件.preventDefault()
       移动(0)
@@ -93,7 +93,7 @@ export function XiaZaiCaiDan() {
       移动(项数 - 1)
     } else if (事件.key === 'Enter' || 事件.key === ' ') {
       事件.preventDefault()
-      执行(菜单项表[高亮])
+      执行(菜单项表[activeIndex])
     } else if (事件.key === 'Tab') {
       关闭(false)
     }
@@ -105,7 +105,7 @@ export function XiaZaiCaiDan() {
   }
 
   return (
-    <div ref={容器引用} className="relative inline-flex" onKeyDown={菜单按键}>
+    <div ref={containerRef} className="relative inline-flex" onKeyDown={菜单按键}>
       <AnNiu
         变体="secondary"
         onClick={下载简历}
@@ -115,14 +115,14 @@ export function XiaZaiCaiDan() {
         {t('hero.cta.downloadResume')}
       </AnNiu>
       <button
-        ref={箭头引用}
+        ref={triggerRef}
         type="button"
         aria-haspopup="menu"
-        aria-expanded={展开}
+        aria-expanded={open}
         aria-controls="hero-download-menu"
         aria-label={t('hero.downloadMenu.trigger')}
         onClick={() => {
-          if (展开) 关闭(false)
+          if (open) 关闭(false)
           else 打开(0)
         }}
         className="inline-flex h-16 items-center justify-center rounded-full rounded-l-none bg-secondary py-0 pl-5 pr-6 text-white transition-all hover:bg-secondary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
@@ -130,11 +130,11 @@ export function XiaZaiCaiDan() {
         <ChevronDown
           size={22}
           aria-hidden="true"
-          className={展开 ? 'rotate-180 transition-transform' : 'transition-transform'}
+          className={open ? 'rotate-180 transition-transform' : 'transition-transform'}
         />
       </button>
 
-      {展开 && (
+      {open && (
         <div
           id="hero-download-menu"
           role="menu"
@@ -147,15 +147,15 @@ export function XiaZaiCaiDan() {
               type="button"
               role="menuitem"
               ref={(节点) => {
-                项引用表.current[索引] = 节点
+                menuItemElementsRef.current[索引] = 节点
               }}
-              tabIndex={索引 === 高亮 ? 0 : -1}
-              data-active={索引 === 高亮 ? 'true' : undefined}
-              onMouseEnter={() => 设置高亮(索引)}
+              tabIndex={索引 === activeIndex ? 0 : -1}
+              data-active={索引 === activeIndex ? 'true' : undefined}
+              onMouseEnter={() => setActiveIndex(索引)}
               onClick={() => 执行(项)}
               className={[
                 'flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm transition-colors focus:outline-none',
-                索引 === 高亮
+                索引 === activeIndex
                   ? 'bg-primary/15 text-primary focus:bg-primary/15 focus:text-primary'
                   : 'text-text-primary hover:bg-white/10',
               ].join(' ')}

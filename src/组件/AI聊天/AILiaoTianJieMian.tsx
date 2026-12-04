@@ -4,7 +4,7 @@ import { t, 翻译数组 } from '../../国际化/翻译'
 import { 模型列表, 解析模型, 思考强度顺序, 档位内默认强度 } from '../../智能/模型'
 import { 有可见正文 } from '../../智能/结构化输出'
 import { JieMianZuJianXuanRanQi } from './界面组件注册表'
-import { 渲染Markdown, 工具轨迹描述, 努力符号表 } from './AI聊天工具'
+import { 渲染Markdown, 工具轨迹描述, 努力符号表, 取消息键, 取带键项表 } from './AI聊天工具'
 import { GongJuKuai, SiKaoKuai } from './AI聊天子组件'
 import type { AILiaoTianZhuangTai } from './useAILiaoTianZhuangTai'
 
@@ -180,20 +180,21 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
       >
         {有会话 ? (
           <div className="flex flex-col gap-3">
-            {可见消息.map((消息, 下标) => {
+            {可见消息.map((消息) => {
               const 有正文 = 有可见正文(消息.content)
+              const 消息键 = 取消息键(消息)
               if (消息.role === 'user') {
                 return (
-                  <div key={`user-${下标}`} className="flex gap-2 text-[13px] leading-relaxed text-[#ededed]">
+                  <div key={消息键} className="flex gap-2 text-[13px] leading-relaxed text-[#ededed]">
                     <span className="select-none text-[#d97757]" aria-hidden="true">
                       ❯
                     </span>
                     <div className="min-w-0 flex-1">
                       {消息.图片表 && 消息.图片表.length > 0 && (
                         <div className="mb-1.5 flex flex-wrap gap-1.5" data-testid="message-images">
-                          {消息.图片表.map((src, 图片下标) => (
+                          {取带键项表(消息.图片表, (源) => 源, 消息键).map(({ 项: src, 键 }) => (
                             <button
-                              key={`${图片下标}-${src.slice(-12)}`}
+                              key={键}
                               type="button"
                               onClick={() => 设置灯箱地址(src)}
                               className="overflow-hidden rounded border border-[#2a2a2a] transition-colors hover:border-[#d97757]"
@@ -210,7 +211,7 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
               }
               return (
                 <div
-                  key={`assistant-${下标}`}
+                  key={消息键}
                   className="flex gap-2 text-[13px] leading-relaxed text-[#e6e6e6]"
                   data-testid="assistant-placeholder"
                 >
@@ -236,7 +237,7 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
                     ) : null}
                     {消息.思考内容 && 消息.思考内容.length > 0 && (
                       <SiKaoKuai
-                        面板标识={`message-reasoning-panel-${下标}`}
+                        面板标识={`message-reasoning-panel-${消息键}`}
                         思考={消息.思考内容}
                         展开后={() => 设置思考展开次数((旧) => 旧 + 1)}
                       />
@@ -244,6 +245,7 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
                     {有正文 && (
                       <div
                         data-testid="assistant-answer"
+                        // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- 渲染Markdown 先转义全部 HTML 再只插入自身生成的 strong/em/code/pre 标签，无外部 HTML 注入面
                         dangerouslySetInnerHTML={{ __html: 渲染Markdown(消息.content) }}
                       />
                     )}
@@ -311,8 +313,8 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
             )}
             {系统行表.length > 0 && (
               <div className="whitespace-pre-wrap font-mono text-[12px] leading-relaxed text-[#9aa0aa]">
-                {系统行表.map((行, 下标) => (
-                  <div key={`${下标}-${行.slice(0, 8)}`}>{行}</div>
+                {取带键项表(系统行表, (行) => 行, '系统').map(({ 项: 行, 键 }) => (
+                  <div key={键}>{行}</div>
                 ))}
               </div>
             )}
@@ -375,8 +377,8 @@ export function AILiaoTianJieMian({ 状态, className }: { 状态: AILiaoTianZhu
       {}
       {排队中.length > 0 && (
         <div className="border-t border-[#1f1f1f] bg-[#0d0d0d] px-3 py-1.5 font-mono text-[11px] text-[#9aa0aa]">
-          {排队中.map((项, 下标) => (
-            <div key={`${下标}-${项.content.slice(0, 8)}`} className="truncate">
+          {取带键项表(排队中, (项) => `${项.content}-${项.图片表?.length ?? 0}`, '排队').map(({ 项, 键 }, 下标) => (
+            <div key={键} className="truncate">
               ⏳ {t('ai.queue.label')} {下标 + 1}：{项.content}
               {项.图片表 && 项.图片表.length > 0 ? ` [${项.图片表.length} img]` : ''}
             </div>

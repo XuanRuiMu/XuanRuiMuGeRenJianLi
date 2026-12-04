@@ -26,14 +26,14 @@ export function JiaSeLunBo({
   const 有岗位 = 角色表.length > 0
   const 岗位表 = 有岗位 ? 角色表 : [t(职业方向.directionKey)]
 
-  const [打字, 设置打字] = useState(() => ({
+  const [typing, setTyping] = useState(() => ({
     词: 岗位表[0],
     文本: 减少动画 || !有岗位 ? 岗位表[0] : '',
   }))
-  const 角色引用 = useRef(0)
-  const 字符引用 = useRef(0)
-  const 删除中引用 = useRef(false)
-  const 定时器引用 = useRef<number | undefined>(undefined)
+  const roleRef = useRef(0)
+  const charRef = useRef(0)
+  const deletingRef = useRef(false)
+  const timerRef = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     if (减少动画 || 角色表.length === 0) return
@@ -41,37 +41,39 @@ export function JiaSeLunBo({
 
     const 帧步进 = () => {
       if (已取消) return
-      const current = 角色表[角色引用.current]
+      const current = 角色表[roleRef.current]
       let 下一个文本: string
-      if (!删除中引用.current) {
-        字符引用.current += 1
-        下一个文本 = current.slice(0, 字符引用.current)
-        if (字符引用.current >= current.length) {
-          删除中引用.current = true
-          定时器引用.current = window.setTimeout(帧步进, 返回延迟)
+      if (!deletingRef.current) {
+        charRef.current += 1
+        下一个文本 = current.slice(0, charRef.current)
+        if (charRef.current >= current.length) {
+          deletingRef.current = true
+          timerRef.current = window.setTimeout(帧步进, 返回延迟)
         } else {
-          定时器引用.current = window.setTimeout(帧步进, 打字速度)
+          timerRef.current = window.setTimeout(帧步进, 打字速度)
         }
       } else {
-        字符引用.current -= 1
-        下一个文本 = current.slice(0, 字符引用.current)
-        if (字符引用.current <= 0) {
-          删除中引用.current = false
-          角色引用.current = (角色引用.current + 1) % 角色表.length
-          定时器引用.current = window.setTimeout(帧步进, 打字速度)
+        charRef.current -= 1
+        下一个文本 = current.slice(0, charRef.current)
+        if (charRef.current <= 0) {
+          deletingRef.current = false
+          roleRef.current = (roleRef.current + 1) % 角色表.length
+          timerRef.current = window.setTimeout(帧步进, 打字速度)
         } else {
-          定时器引用.current = window.setTimeout(帧步进, 返回速度)
+          timerRef.current = window.setTimeout(帧步进, 返回速度)
         }
       }
-      设置打字({ 词: current, 文本: 下一个文本 })
+      setTyping({ 词: current, 文本: 下一个文本 })
     }
 
-    定时器引用.current = window.setTimeout(帧步进, 打字速度)
+    timerRef.current = window.setTimeout(帧步进, 打字速度)
     return () => {
       已取消 = true
-      if (定时器引用.current) window.clearTimeout(定时器引用.current)
+      if (timerRef.current) window.clearTimeout(timerRef.current)
     }
   }, [减少动画, 角色表, 打字速度, 返回速度, 返回延迟])
+
+  const 字符单元表 = Array.from(typing.文本, (字符, 序号) => ({ 字符, 序号, 键: `${序号}-${字符}` }))
 
   return (
     <p
@@ -84,9 +86,9 @@ export function JiaSeLunBo({
       </span>
       <span className="inline-flex items-end font-mono" role="status" aria-live="off">
         {}
-        {打字.文本.split('').map((字符, 下标) => (
-          <span key={`${下标}-${字符}`} className="whitespace-pre" style={{ color: 字符渐变色(下标, 打字.词.length) }}>
-            {字符}
+        {字符单元表.map((单元) => (
+          <span key={单元.键} className="whitespace-pre" style={{ color: 字符渐变色(单元.序号, typing.词.length) }}>
+            {单元.字符}
           </span>
         ))}
         <span aria-hidden="true" className={合并类名('ml-0.5 text-[#f0abfc]', !减少动画 && 'caret-blink')}>

@@ -38,12 +38,12 @@ interface 主题切换属性 {
 
 export function ZhuTiQieHuan({ className }: 主题切换属性) {
   const { theme: 主题, setTheme: 设置主题 } = useZhuTiXiTong()
-  const [open, 设置展开] = useState(false)
-  const [活跃下标, 设置活跃下标] = useState(0)
-  const 容器引用 = useRef<HTMLDivElement>(null)
-  const 触发器引用 = useRef<HTMLButtonElement>(null)
-  const 选项引用表 = useRef<(HTMLButtonElement | null)[]>([])
-  const 列表框编号 = useId()
+  const [open, setOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const optionElementsRef = useRef<(HTMLButtonElement | null)[]>([])
+  const listboxId = useId()
   const DangQianTuBiao = 图标表[主题]
   const 当前下标 = 选项表.findIndex((选项) => 选项.value === 主题)
 
@@ -52,16 +52,16 @@ export function ZhuTiQieHuan({ className }: 主题切换属性) {
     if (value !== 主题) {
       设置主题(value, { origin: { 横: 事件.clientX, 纵: 事件.clientY } })
     }
-    设置展开(false)
-    触发器引用.current?.focus()
+    setOpen(false)
+    triggerRef.current?.focus()
   }
 
   const 处理按键 = (事件: React.KeyboardEvent) => {
     if (!open) {
       if (事件.key === 'Enter' || 事件.key === ' ' || 事件.key === 'ArrowDown') {
         事件.preventDefault()
-        设置展开(true)
-        设置活跃下标(当前下标 >= 0 ? 当前下标 : 0)
+        setOpen(true)
+        setActiveIndex(当前下标 >= 0 ? 当前下标 : 0)
       }
       return
     }
@@ -69,32 +69,32 @@ export function ZhuTiQieHuan({ className }: 主题切换属性) {
     switch (事件.key) {
       case 'Escape':
         事件.preventDefault()
-        设置展开(false)
-        触发器引用.current?.focus()
+        setOpen(false)
+        triggerRef.current?.focus()
         break
       case 'ArrowDown':
         事件.preventDefault()
-        设置活跃下标((上一个) => (上一个 + 1) % 选项表.length)
+        setActiveIndex((上一个) => (上一个 + 1) % 选项表.length)
         break
       case 'ArrowUp':
         事件.preventDefault()
-        设置活跃下标((上一个) => (上一个 - 1 + 选项表.length) % 选项表.length)
+        setActiveIndex((上一个) => (上一个 - 1 + 选项表.length) % 选项表.length)
         break
       case 'Home':
         事件.preventDefault()
-        设置活跃下标(0)
+        setActiveIndex(0)
         break
       case 'End':
         事件.preventDefault()
-        设置活跃下标(选项表.length - 1)
+        setActiveIndex(选项表.length - 1)
         break
       case 'Enter':
       case ' ':
         事件.preventDefault()
-        按索引选择(活跃下标)
+        按索引选择(activeIndex)
         break
       case 'Tab':
-        设置展开(false)
+        setOpen(false)
         break
     }
   }
@@ -102,27 +102,27 @@ export function ZhuTiQieHuan({ className }: 主题切换属性) {
   const 按索引选择 = (下标: number) => {
     const 选项 = 选项表[下标]
     if (选项.value !== 主题) {
-      const 元素 = 选项引用表.current[下标]
+      const 元素 = optionElementsRef.current[下标]
       const 矩形 = 元素?.getBoundingClientRect()
       const 来源 = 矩形
         ? { 横: 矩形.left + 矩形.width / 2, 纵: 矩形.top + 矩形.height / 2 }
         : { 横: window.innerWidth / 2, 纵: window.innerHeight / 2 }
       设置主题(选项.value, { origin: 来源 })
     }
-    设置展开(false)
-    触发器引用.current?.focus()
+    setOpen(false)
+    triggerRef.current?.focus()
   }
 
   useEffect(() => {
     if (!open) return
     const 处理外部点击 = (事件: MouseEvent) => {
-      if (容器引用.current && !容器引用.current.contains(事件.target as Node)) {
-        设置展开(false)
+      if (containerRef.current && !containerRef.current.contains(事件.target as Node)) {
+        setOpen(false)
       }
     }
     const 处理外部聚焦 = (事件: FocusEvent) => {
-      if (容器引用.current && !容器引用.current.contains(事件.relatedTarget as Node)) {
-        设置展开(false)
+      if (containerRef.current && !containerRef.current.contains(事件.relatedTarget as Node)) {
+        setOpen(false)
       }
     }
     document.addEventListener('mousedown', 处理外部点击)
@@ -135,23 +135,23 @@ export function ZhuTiQieHuan({ className }: 主题切换属性) {
 
   useEffect(() => {
     if (open) {
-      选项引用表.current[活跃下标]?.focus()
+      optionElementsRef.current[activeIndex]?.focus()
     }
-  }, [open, 活跃下标])
+  }, [open, activeIndex])
 
   return (
-    <div ref={容器引用} className={合并类名('relative', className)}>
+    <div ref={containerRef} className={合并类名('relative', className)}>
       <button
-        ref={触发器引用}
+        ref={triggerRef}
         type="button"
         onClick={() => {
-          设置展开((上一个) => !上一个)
-          设置活跃下标(当前下标 >= 0 ? 当前下标 : 0)
+          setOpen((上一个) => !上一个)
+          setActiveIndex(当前下标 >= 0 ? 当前下标 : 0)
         }}
         onKeyDown={处理按键}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls={列表框编号}
+        aria-controls={listboxId}
         aria-label={t('theme.select')}
         className={合并类名(
           'inline-flex h-9 items-center gap-1.5 rounded-full pl-3 pr-2',
@@ -169,7 +169,7 @@ export function ZhuTiQieHuan({ className }: 主题切换属性) {
       <AnimatePresence>
         {open && (
           <motion.div
-            id={列表框编号}
+            id={listboxId}
             role="listbox"
             aria-label={t('theme.select')}
             initial={{ opacity: 0, y: -6, scale: 0.96 }}
@@ -188,7 +188,7 @@ export function ZhuTiQieHuan({ className }: 主题切换属性) {
                 <button
                   key={选项.value}
                   ref={(元素) => {
-                    选项引用表.current[下标] = 元素
+                    optionElementsRef.current[下标] = 元素
                   }}
                   type="button"
                   role="option"
@@ -196,7 +196,7 @@ export function ZhuTiQieHuan({ className }: 主题切换属性) {
                   tabIndex={-1}
                   onClick={(事件) => 处理选择(事件, 选项.value)}
                   onKeyDown={处理按键}
-                  onMouseEnter={() => 设置活跃下标(下标)}
+                  onMouseEnter={() => setActiveIndex(下标)}
                   className={合并类名(
                     'relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm',
                     'text-text-primary transition-colors focus-visible:outline-none',

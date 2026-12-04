@@ -62,6 +62,24 @@ export function 渲染Markdown(content: string): string {
     .replace(/\n/g, '<br />')
 }
 
+export function 取带键项表<项>(
+  项表: readonly 项[],
+  取内容: (项: 项) => string,
+  前缀: string
+): Array<{ 项: 项; 键: string }> {
+  const 已见次数 = new Map<string, number>()
+  return 项表.map((项) => {
+    const 内容 = 取内容(项)
+    const 次数 = (已见次数.get(内容) ?? 0) + 1
+    已见次数.set(内容, 次数)
+    return { 项, 键: `${前缀}-${次数}-${内容}` }
+  })
+}
+
+export function 取消息键(消息: AI消息): string {
+  return 消息.id ?? `${消息.role}-${消息.content}`
+}
+
 export function 工具轨迹描述(消息: AI消息): string {
   const 元 = 消息.meta
   if (!元) return t('ai.toolGeneric')

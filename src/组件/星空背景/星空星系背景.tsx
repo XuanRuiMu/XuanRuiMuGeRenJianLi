@@ -23,18 +23,18 @@ const 壁纸抬白浓度 = 0.38
 
 function QianSeBiZhi({ 减少动画 }: { 减少动画: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
-  const 视频引用 = useRef<HTMLVideoElement>(null)
-  const [视频开始加载, 设置视频开始加载] = useState(false)
-  const [视频就绪, 设置视频就绪] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [videoLoading, setVideoLoading] = useState(false)
+  const [videoReady, setVideoReady] = useState(false)
 
   useEffect(() => {
     if (减少动画) return
-    return 当页面加载完毕且空闲(() => 设置视频开始加载(true))
+    return 当页面加载完毕且空闲(() => setVideoLoading(true))
   }, [减少动画])
 
   const 视频可播放 = () => {
-    设置视频就绪(true)
-    void 视频引用.current?.play().catch(() => {})
+    setVideoReady(true)
+    void videoRef.current?.play().catch(() => {})
   }
 
   useEffect(() => {
@@ -64,7 +64,7 @@ function QianSeBiZhi({ 减少动画 }: { 减少动画: boolean }) {
       className="light-wallpaper"
       aria-hidden="true"
       data-testid="light-wallpaper"
-      data-static={减少动画 || !视频就绪 ? 'true' : 'false'}
+      data-static={减少动画 || !videoReady ? 'true' : 'false'}
     >
       <img
         src={资源路径('/images/kanagawa-wave-base.webp')}
@@ -73,24 +73,24 @@ function QianSeBiZhi({ 减少动画 }: { 减少动画: boolean }) {
         style={{ filter: 壁纸滤镜 }}
         data-testid="kanagawa-base"
       />
-      {!减少动画 && 视频开始加载 && (
+      {!减少动画 && videoLoading && (
         <video
-          ref={视频引用}
+          ref={videoRef}
           src={资源路径('/videos/kanagawa-wave-loop.mp4')}
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"
           style={{
             filter: 壁纸滤镜,
             animation: 'wallpaper-pulse 8s ease-in-out infinite',
-            opacity: 视频就绪 ? 1 : 0,
+            opacity: videoReady ? 1 : 0,
             transition: 'opacity 0.6s ease',
           }}
-          autoPlay={视频就绪}
+          autoPlay={videoReady}
           muted
           loop
           playsInline
           preload="auto"
           onCanPlayThrough={视频可播放}
-          data-ready={视频就绪 ? 'true' : 'false'}
+          data-ready={videoReady ? 'true' : 'false'}
           data-testid="kanagawa-video"
         />
       )}
@@ -100,9 +100,8 @@ function QianSeBiZhi({ 减少动画 }: { 减少动画: boolean }) {
 }
 
 export function XingKongXiXiBeiJing({ className, children }: 星空星系背景属性) {
-  const 容器引用 = useRef<HTMLDivElement>(null)
-  const [, 设置场景接口] = useState<星空星系场景接口 | null>(null)
-  const [场景就绪, 设置场景就绪] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [sceneReady, setSceneReady] = useState(false)
   const { 设置, 加载中 } = useXingNengDangWei()
   const 减少动画 = useJianShaoDongHua()
   const 是深色 = useShiFouAnSe()
@@ -124,7 +123,7 @@ export function XingKongXiXiBeiJing({ className, children }: 星空星系背景�
 
   useEffect(() => {
     if (typeof window === 'undefined' || 减少动画 || !是深色 || 星空隐藏 || 加载中) return
-    const 容器 = 容器引用.current
+    const 容器 = containerRef.current
     if (!容器) return
 
     let 已取消 = false
@@ -136,8 +135,7 @@ export function XingKongXiXiBeiJing({ className, children }: 星空星系背景�
         const 像素比 = Array.isArray(设置.dpr) ? 设置.dpr[0] : 设置.dpr
         场景 = 创建星空星系场景(容器, { dpr: 像素比 })
         星空场景引用.current = 场景
-        设置场景接口(场景)
-        设置场景就绪(true)
+        setSceneReady(true)
       } catch {}
     })
 
@@ -146,12 +144,11 @@ export function XingKongXiXiBeiJing({ className, children }: 星空星系背景�
       清理()
       场景?.destroy()
       星空场景引用.current = null
-      设置场景接口(null)
-      设置场景就绪(false)
+      setSceneReady(false)
     }
   }, [设置, 减少动画, 是深色, 星空隐藏, 加载中])
 
-  const 显示画布 = 是深色 && !加载中 && !减少动画 && !星空隐藏 && 场景就绪
+  const 显示画布 = 是深色 && !加载中 && !减少动画 && !星空隐藏 && sceneReady
 
   const 显示壁纸 = !是深色 && !星空隐藏
 
@@ -159,7 +156,7 @@ export function XingKongXiXiBeiJing({ className, children }: 星空星系背景�
 
   return (
     <div
-      ref={容器引用}
+      ref={containerRef}
       className={合并类名('fixed inset-0 z-0', 显示画布 ? '' : 兜底类名, className)}
       aria-hidden="true"
       data-testid={显示画布 ? 'starry-background-canvas' : 'starry-background-fallback'}

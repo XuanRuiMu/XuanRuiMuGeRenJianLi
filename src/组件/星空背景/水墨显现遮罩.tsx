@@ -94,8 +94,8 @@ const 丝绸参数 = {
 }
 
 export function ShuiMoXianXianZheZhao({ 启用: 启用属性 }: 水墨显现遮罩属性) {
-  const 渲染器引用 = useRef<水墨显现渲染器 | null>(null)
-  const 丝绸引用 = useRef<丝绸画布渲染器 | null>(null)
+  const rendererRef = useRef<水墨显现渲染器 | null>(null)
+  const silkRef = useRef<丝绸画布渲染器 | null>(null)
   const 是深色 = useShiFouAnSe()
   const 墨迹启用 = useXingKongKaiGuan((s) => s.墨迹启用)
   const 启用 = 启用属性 ?? 墨迹启用
@@ -111,7 +111,7 @@ export function ShuiMoXianXianZheZhao({ 启用: 启用属性 }: 水墨显现遮�
           uniforms: 丝绸参数,
         })
         丝绸.开始()
-        丝绸引用.current = 丝绸
+        silkRef.current = 丝绸
       } catch (e) {
         console.warn('丝绸遮罩初始化失败，回退纯色遮罩:', e)
         丝绸 = null
@@ -127,11 +127,11 @@ export function ShuiMoXianXianZheZhao({ 启用: 启用属性 }: 水墨显现遮�
       })
     } catch (错误) {
       丝绸?.释放()
-      丝绸引用.current = null
+      silkRef.current = null
       console.warn('水墨遮罩初始化失败，已跳过:', 错误)
       return
     }
-    渲染器引用.current = 渲染器
+    rendererRef.current = 渲染器
     渲染器.挂载(document.body)
 
     const 指针移动 = (e: PointerEvent) => {
@@ -152,9 +152,9 @@ export function ShuiMoXianXianZheZhao({ 启用: 启用属性 }: 水墨显现遮�
       window.removeEventListener('pointerdown', 指针按下)
       window.removeEventListener('pointerup', 指针松开)
       渲染器.卸载()
-      渲染器引用.current = null
+      rendererRef.current = null
       丝绸?.释放()
-      丝绸引用.current = null
+      silkRef.current = null
     }
   }, [是深色, 启用])
 

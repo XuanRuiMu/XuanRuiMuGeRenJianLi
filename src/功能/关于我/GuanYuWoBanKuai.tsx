@@ -15,8 +15,8 @@ const 色调类: Record<片段色调, string> = {
 }
 
 function 渲染片段(片段表: 文本片段[]) {
-  return 片段表.map((段, i) => (
-    <span key={i} className={色调类[段.语气]}>
+  return 片段表.map((段) => (
+    <span key={`${段.语气}-${段.text}`} className={色调类[段.语气]}>
       {段.text}
     </span>
   ))
@@ -44,24 +44,24 @@ interface 关于我板块属性 {
 export function GuanYuWoBanKuai({ 介绍行表 }: 关于我板块属性 = {}) {
   const 减少动画 = 读取减少动画()
   const 段落行 = 介绍行表 ?? 关于我介绍行()
-  const [开始打字, 设置开始打字] = useState(false)
-  const 区块引用 = useRef<HTMLDivElement | null>(null)
+  const [typing, setTyping] = useState(false)
+  const sectionRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     if (减少动画) {
-      queueMicrotask(() => 设置开始打字(true))
+      queueMicrotask(() => setTyping(true))
       return
     }
-    const 节点 = 区块引用.current
+    const 节点 = sectionRef.current
     if (!节点 || typeof IntersectionObserver === 'undefined') {
-      queueMicrotask(() => 设置开始打字(true))
+      queueMicrotask(() => setTyping(true))
       return
     }
     const 观察器 = new IntersectionObserver(
       (条目) => {
         for (const 条 of 条目) {
           if (条.isIntersecting) {
-            设置开始打字(true)
+            setTyping(true)
             观察器.disconnect()
             break
           }
@@ -77,7 +77,7 @@ export function GuanYuWoBanKuai({ 介绍行表 }: 关于我板块属性 = {}) {
   const 总字数 = 纯文本表.reduce((n, 行) => n + 行.length, 0)
   const { 已显字符数 } = useDaZiJi({
     每行文本: 纯文本表,
-    开始: 开始打字,
+    开始: typing,
     减少动画,
     每字毫秒: 总字数 > 0 ? 关于我显现总毫秒 / 总字数 : 48,
   })
@@ -87,7 +87,7 @@ export function GuanYuWoBanKuai({ 介绍行表 }: 关于我板块属性 = {}) {
 
   return (
     <BanKuai id="about" title={t('about.title')} className="pt-12 pb-6 md:pt-16 md:pb-8">
-      <div ref={区块引用} className="relative">
+      <div ref={sectionRef} className="relative">
         <div
           data-about-console="true"
           role="region"
@@ -145,13 +145,13 @@ export function GuanYuWoBanKuai({ 介绍行表 }: 关于我板块属性 = {}) {
               const 行起点 = 行起点表[行号] ?? 0
               const 可见长度 = Math.max(0, Math.min(行文本.length, 已显字符数 - 行起点))
               const 已打完 = 可见长度 >= 行文本.length
-              const 是当前行 = 开始打字 && 可见长度 > 0 && !已打完
+              const 是当前行 = typing && 可见长度 > 0 && !已打完
               const 是强调行 = 行.some((段) => 段.语气 === 'accent')
               const 显示光标 = 可见长度 > 0 && !已打完 && !减少动画
               let 片段偏移 = 0
               return (
                 <div
-                  key={行号}
+                  key={行文本}
                   data-console-line={行号 + 1}
                   data-about-active-line={是当前行 ? 'true' : 'false'}
                   className={[
@@ -191,13 +191,13 @@ export function GuanYuWoBanKuai({ 介绍行表 }: 关于我板块属性 = {}) {
                         {渲染片段(行)}
                       </span>
                       <span className="absolute inset-0">
-                        {行.map((段, 段号) => {
+                        {行.map((段) => {
                           const 段起点 = 片段偏移
                           片段偏移 += 段.text.length
                           const 段可见 = Math.max(0, Math.min(段.text.length, 可见长度 - 段起点))
                           if (段可见 <= 0) return null
                           return (
-                            <span key={段号} className={色调类[段.语气]}>
+                            <span key={`${段.语气}-${段.text}`} className={色调类[段.语气]}>
                               {段.text.slice(0, 段可见)}
                             </span>
                           )
@@ -229,7 +229,7 @@ export function GuanYuWoBanKuai({ 介绍行表 }: 关于我板块属性 = {}) {
             <div className="ml-auto flex w-24 items-center gap-1.5" aria-hidden="true">
               {已完成行表.map((已完成, 行号) => (
                 <span
-                  key={行号}
+                  key={纯文本表[行号]}
                   data-console-progress-step={已完成 ? 'done' : 'pending'}
                   aria-hidden="true"
                   className={[

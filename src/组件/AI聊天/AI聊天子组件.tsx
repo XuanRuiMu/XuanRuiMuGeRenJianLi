@@ -18,23 +18,23 @@ export function GongJuKuai({ name, 细节 }: { name: string; 细节: string }) {
 }
 
 export function SiKaoKuai({ 面板标识, 思考, 展开后 }: { 面板标识: string; 思考: string; 展开后: () => void }) {
-  const [展开, 设置展开] = useState(false)
+  const [open, setOpen] = useState(false)
   return (
     <div className="my-1" data-testid="message-reasoning">
       <button
         type="button"
-        aria-expanded={展开}
+        aria-expanded={open}
         aria-controls={面板标识}
         onClick={() => {
-          设置展开((旧) => !旧)
+          setOpen((旧) => !旧)
           展开后()
         }}
         className="flex items-center gap-1 text-[11px] text-[#9aa0aa] transition-colors hover:text-[#d97757]"
       >
-        <ChevronRight size={11} aria-hidden="true" className={合并类名('transition-transform', 展开 && 'rotate-90')} />
+        <ChevronRight size={11} aria-hidden="true" className={合并类名('transition-transform', open && 'rotate-90')} />
         <span>{t('ai.reasoningLabel')}</span>
       </button>
-      {展开 && (
+      {open && (
         <div
           id={面板标识}
           data-testid="message-reasoning-text"
