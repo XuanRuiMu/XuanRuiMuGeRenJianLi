@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>玄锐暮 - 通用简历</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 8mm 12mm;
+      }
+      :root {
+        --墨: #16181c;
+        --次: #4a4f57;
+        --弱: #7c828b;
+        --线: #d9dce1;
+        --主: #16325c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: 'Microsoft YaHei', '微软雅黑', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif;
+        font-size: 9pt;
+        line-height: 1.34;
+        color: var(--墨);
+      }
+      header {
+        padding-bottom: 4pt;
+        border-bottom: 1.6pt solid var(--主);
+      }
+      .顶行 {
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 6mm;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20pt;
+        font-weight: 700;
+        letter-spacing: 1pt;
+        line-height: 1.05;
+      }
+      .意向 {
+        margin-top: 4pt;
+        font-size: 9.2pt;
+        font-weight: 600;
+        color: var(--主);
+        letter-spacing: 0.2pt;
+      }
+      .左栏 {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 2mm;
+      }
+      .右栏 {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2.4mm;
+      }
+      .头像 {
+        width: 20mm;
+        height: 27mm;
+        object-fit: cover;
+        object-position: 50% 18%;
+        border: 0.7pt solid var(--线);
+        border-radius: 1mm;
+        display: block;
+      }
+      .联系 {
+        text-align: left;
+        margin-top: 2.4pt;
+        font-size: 8.4pt;
+        line-height: 1.55;
+        color: var(--次);
+        white-space: nowrap;
+      }
+      .联系 a {
+        color: var(--次);
+        text-decoration: none;
+      }
+      section {
+        margin-top: 2.5pt;
+      }
+      h2 {
+        margin: 0 0 3pt;
+        font-size: 10pt;
+        font-weight: 700;
+        color: var(--主);
+        letter-spacing: 1.2pt;
+        padding-bottom: 1.5pt;
+        border-bottom: 0.6pt solid var(--线);
+      }
+      ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        position: relative;
+        padding-left: 8pt;
+        margin: 1pt 0;
+        text-align: justify;
+      }
+      li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 5.2pt;
+        width: 2.4pt;
+        height: 2.4pt;
+        background: var(--主);
+        border-radius: 50%;
+      }
+      b {
+        font-weight: 700;
+      }
+      article {
+        margin-top: 4pt;
+      }
+      .条目头 {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 5mm;
+      }
+      h3 {
+        margin: 0;
+        font-size: 9.4pt;
+        font-weight: 700;
+      }
+      h3 span {
+        font-weight: 400;
+        color: var(--次);
+        font-size: 8.8pt;
+      }
+      .时间 {
+        font-size: 8.4pt;
+        color: var(--弱);
+        white-space: nowrap;
+      }
+      .链接 {
+        font-size: 8.2pt;
+        color: var(--主);
+        margin: 0 0 1.5pt;
+        word-break: break-all;
+      }
+      .教育行 {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 5mm;
+        margin-bottom: 1pt;
+      }
+    </style>
+  <style>
+.tp-jd{border:1px solid #d8dee9;border-left:3px solid #2f6feb;padding:6px 10px;margin:0 0 8px}
+.tp-jd p{margin:0 0 3px;font-size:9.5pt;line-height:1.45}
+.tp-jd .tp-h{font-weight:700;color:#1f4fa8}
+</style></head>
+  <body>
+    <header>
+      <div class="顶行">
+        <div class="左栏">
+          <h1>玄锐暮</h1>
+          <div class="联系">16622370059　·　1319676572@qq.com　·　微信XuanRuiMu<br />个人网站：gerenjianli.xuanruimu.top　·　GitHub：github.com/XuanRuiMu</div>
+          <div class="意向">求职意向：AI Agent 开发 · 天津 · 可随时到岗</div>
+        </div>
+        <div class="右栏">
+          <img class="头像" src="头像/玄锐暮-蓝底证件照-一寸.png" alt="玄锐暮证件照" width="295" height="413" />
+        </div>
+      </div>
+    </header>
+
+    <section>
+      <div class="tp-jd"><p class="tp-h">应聘 天津盈信安信息科技有限公司 · AI Agent 开发</p><p>· 你要的是跑在客户生产环境的 AI 运维员，我做的是同一件事：三个产品上线后一直我自己运维，日志、告警、故障定位一个人扛。</p><p>· dsh 的 Tool/Skill 接得上我现有做法：DeepSeek 与 GLM 的模型调度层、Claude Code 与自写 SKILLS。</p><p>· Docker 与 Linux 是七年日常环境，一台服务器跑多个互不影响的容器。</p></div><h2>个人概述</h2>
+      <p>以AI编程工具为主要开发方式，独立完成4个线上产品的全生命周期交付：由AI生成方案与代码，本人在架构分层、数据归属、协议兼容、部署拓扑等根基性决策上介入拍板，其余实现交由AI执行，由我逐项验收。</p>
+    </section>
+
+    <section>
+      <h2>AI技能</h2>
+      <ul>
+        <li>广泛使用国内外各领域大模型并擅长各模型的调度，如Deepseek、GLM、Particle、Nex等。</li>
+        <li>深度使用各种Harness以完成各类型工作，如Claude Code、Deepseek Harness、Workbuddy等。</li>
+        <li>拥有大量AI使用经验，使用AGENTS.md及各种适配本人环境的自研SKILLS以解决不同的实际任务。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>核心能力</h2>
+      <ul>
+        <li><b>与AI协同的交付方式</b>：与AI共同制定计划：AI出方案与代码，本人在架构分层、数据归属、协议兼容、部署拓扑等根基性决策上干预并拍板；需求、编码、测试、部署、运维全流程由我独立完成并交付，AI产出的代码必须通过三级门禁才允许上线。</li>
+        <li><b>公共底座与项目隔离</b>：账号池统一维护（恋爱吧与GTA6共用）、协议文本单一母本（两个项目各自生成派生版本，副本禁止手改）、AI模型组统一配置（恋爱吧与简历站共用）；各项目独立部署、互不影响，全部Docker化，环境可迁移。</li>
+        <li><b>服务端权威架构</b>：状态、经济、伤害、任务进度均由服务端判定，客户端仅负责表现层，前端数据篡改不生效；实现断线重连、协议15兼容9–15、资源路径与部署基址错配修复。</li>
+        <li><b>部署与运维</b>：nginx + Let's Encrypt + Docker Compose，单台服务器承载3个站点，证书自动续期、接口限流与来源校验；自2019年起独立运维Minecraft服务器（195个插件、10余个世界）。</li>
+        <li><b>技术培训</b>：B站8门计算机课程、200+人答疑群；一对一指导50+位毕业生完成选题至答辩。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>项目经历</h2>
+
+      <article>
+        <div class="条目头">
+          <h3>GTA6联机版　<span>浏览器端多人开放世界 · 个人项目 · 已上线 · 已开源</span></h3>
+          <div class="时间">2026.11 – 至今</div>
+        </div>
+        <div class="链接">线上地址：<a href="https://gta6.xuanruimu.top/" target="_blank" rel="noopener noreferrer">https://gta6.xuanruimu.top/</a></div>
+        <ul>
+          <li>整体：在浏览器里做出一个多人同世界的开放世界，电脑、平板、手机都能进同一个世界，共用同一份存档与规则。</li>
+          <li>网页联机：浏览器本身不支持长连接游戏，用WebSocket维持双向通道，判定全部放在服务端，客户端只做表现；掉线后重连回到原状态，不用重新进房间。</li>
+          <li>端游手游互通：同一套协议与数据结构同时驱动键鼠与触屏（手机端为左侧摇杆），两种端进同一房间、看同一份世界状态，不做两套服务端。</li>
+          <li>协议兼容：协议15向下兼容9–15，客户端与服务端可分别升级，升级期不必全员强制更新。</li>
+          <li>场景规模：全城37,353栋建筑中31,654栋可进店铺，另有11间手工室内场景。</li>
+          <li>质量门禁：1,896条自动化测试（137个测试文件），类型检查0错误、静态检查0告警；客户端与服务端208个源文件约8.2万行。</li>
+          <li>技术：TypeScript + Vite + Three.js + Rapier物理引擎；Node/Express + WebSocket + PostgreSQL；nginx + HTTPS部署。</li>
+        </ul>
+      </article>
+
+      <article>
+        <div class="条目头">
+          <h3>和我恋爱吧　<span>AI恋爱模拟全栈应用 · 个人项目 · 已上线 · 已开源</span></h3>
+          <div class="时间">2026.05 – 至今</div>
+        </div>
+        <div class="链接">线上地址：<a href="https://hewolianaiba.xuanruimu.top/login" target="_blank" rel="noopener noreferrer">https://hewolianaiba.xuanruimu.top/login</a></div>
+        <ul>
+          <li>整体：一款能实时聊天的AI恋爱模拟应用，含好感度、AI军师建议、好友与挑战玩法，配套7个面板的运营后台。</li>
+          <li>实时通信：聊天与好友状态通过Socket.IO实时推送，服务端按会话分发，客户端只渲染。</li>
+          <li>AI接入：接入DeepSeek等大模型，自建Prompt构建、对话摘要与关键事件提取，长对话不超上下文，关键情节被记成结构化事件供后续复用。</li>
+          <li>规模：18个前端页面、18个后端业务路由模块，后端220个源文件约5.1万行，338个测试文件；注册至聊天全链路已在线上跑通。</li>
+          <li>技术：Vue 3 + TypeScript + Pinia + Socket.IO + Three.js；Express 5 + PostgreSQL + Redis；Docker Compose + nginx部署。</li>
+        </ul>
+      </article>
+
+      <article>
+        <div class="条目头">
+          <h3>暮澜纪元　<span>Minecraft MMORPG服务端插件 · 个人项目 · 已开源 · 长期在线</span></h3>
+          <div class="时间">2025 – 至今</div>
+        </div>
+        <div class="链接">开源地址：<a href="https://github.com/XuanRuiMu/XRMChaJian" target="_blank" rel="noopener noreferrer">https://github.com/XuanRuiMu/XRMChaJian</a></div>
+        <ul>
+          <li>整体：给Minecraft服务器写的一整套MMORPG玩法系统，8个世界、32个职业，职业、战斗、天赋、任务、组队、乐器、驭空术都在里面跑。</li>
+          <li>难点：32个职业的伤害与冷却全部服务端计算，玩家改客户端改不动数值；上游游戏版本持续更新，系统跟着迭代，不推倒重写。</li>
+          <li>规模：429个Java文件约9万行（含161个测试文件）；配套服务器自2019年起独立运维，195个插件、10余个世界长期在线。</li>
+          <li>技术：Java 25 + Purpur API + Guice 7 + HikariCP + MySQL；Gradle Kotlin DSL构建，JUnit 6测试。</li>
+        </ul>
+      </article>
+
+      <article>
+        <div class="条目头">
+          <h3>在线简历站　<span>本站 · 3D个人站 · 个人项目 · 已上线 · 已开源</span></h3>
+          <div class="时间">2026.09 – 至今</div>
+        </div>
+        <div class="链接">线上地址：<a href="https://gerenjianli.xuanruimu.top/" target="_blank" rel="noopener noreferrer">https://gerenjianli.xuanruimu.top/</a></div>
+        <ul>
+          <li>整体：你现在打开的这个站，3D场景、命令面板、AI问答与PWA离线（断网也能打开）都在里面。</li>
+          <li>难点：AI问答的密钥只在服务端注入、不下发前端，并对请求做来源校验与限流，页面被搬走也用不了。</li>
+          <li>规模：196个ts/tsx源文件、77个测试文件。</li>
+          <li>技术：React 19 + Three.js + Vite；nginx反向代理 + Let's Encrypt。</li>
+        </ul>
+      </article>
+
+      <article>
+        <div class="条目头">
+          <h3>羊来3D直播舞台　<span>纯前端互动舞台 · 个人项目 · 已上线 · 已开源</span></h3>
+        </div>
+        <div class="链接">线上地址：<a href="https://xuanruimu.github.io/YangLai/" target="_blank" rel="noopener noreferrer">https://xuanruimu.github.io/YangLai/</a></div>
+        <ul>
+          <li>整体：一个给直播间用的3D互动舞台，观众点赞连击会触发效果、可以把道具拖到主播身上整蛊，还有弹幕彩蛋与战报海报。</li>
+          <li>技术：纯前端Three.js实现，无后端依赖，可直接托管在静态站点。</li>
+        </ul>
+      </article>
+
+      <article>
+        <div class="条目头">
+          <h3>其他开源</h3>
+        </div>
+        <ul>
+          <li>loop-engineering（github.com/XuanRuiMu/loop-engineering）：面向通用大模型的多角色协作工具包，9个Agent技能开源。</li>
+          <li>以上项目的源码同在我的GitHub主页（github.com/XuanRuiMu），共7个公开仓库。</li>
+        </ul>
+      </article>
+    </section>
+
+    <section>
+      <h2>工程规范</h2>
+      <ul>
+        <li>交付门禁：类型检查、静态检查与全量自动化测试通过后方可提交，不为让测试变绿而降低断言标准。</li>
+        <li>界面文案统一由翻译文件下发，代码内不硬编码中文；变量、函数、类型与文件名优先中文命名。</li>
+        <li>日志分级分层，不输出凭据、令牌与会话信息；服务端对经济、权限、冷却类操作强制二次校验。</li>
+        <li>依赖升级以适配新版本为准，确无可用替代时锁定可用最高版本，并把卡点写入项目文档。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>教育背景</h2>
+      <div class="教育行">
+        <div><b>天津仁爱学院</b> · 计算机科学与技术 · 本科　<span style="color: #4a4f57">主修课程：Python、C语言、数据结构与算法、计算机网络、计算机组成原理、汇编语言、MySQL</span></div>
+        <div class="时间">2022.09 – 2026.06</div>
+      </div>
+      <ul>
+        <li>组织线下小班教学，为零基础同学提供计算机课程培训并协助通过免修考试；负责QQ学习群答疑。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>其他</h2>
+      <ul>
+        <li>内容创作：B站8门计算机课程、原创相声《传统与科技》、暮澜纪元世界观小说与游戏界面设计。</li>
+      </ul>
+    </section>
+  </body>
+</html>
