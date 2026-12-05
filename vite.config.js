@@ -125,17 +125,17 @@ export default defineConfig(({ mode }) => {
       },
       proxy: {
         '/api/ai/deepseek': {
-          target: 'https://api.deepseek.com',
+          target: env.DEEPSEEK_BASE_URL || 'http://127.0.0.1:3425',
           changeOrigin: true,
-          secure: true,
+          secure: false,
           rewrite: (路径) => 路径.replace(/^\/api\/ai\/deepseek/, '/v1/chat/completions'),
           configure: 创建密钥注入钩子(env, 'DEEPSEEK_API_KEY', '/api/ai/deepseek'),
         },
 
         '/api/ai/glm': {
-          target: env.GLM_BASE_URL || 'https://open.bigmodel.cn/api/anthropic',
+          target: env.GLM_BASE_URL || 'http://127.0.0.1:3425',
           changeOrigin: true,
-          secure: true,
+          secure: false,
           rewrite: (路径) => 路径.replace(/^\/api\/ai\/glm/, '/v1/messages'),
           configure: 创建密钥注入钩子(env, 'GLM_API_KEY', '/api/ai/glm'),
         },
